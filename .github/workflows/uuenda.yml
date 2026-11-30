@@ -2,7 +2,7 @@ name: Andmete uuendus
 
 on:
   schedule:
-    - cron: "17,47 * * * *"   # iga tund, 7 minutit pärast täistundi (UTC)
+    - cron: "17,47 * * * *"   # kaks korda tunnis; GitHub võib ajastatud käivitusi hilinemisega või vahele jätta
   workflow_dispatch:
 
 permissions:
