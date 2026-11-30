@@ -1,23 +1,25 @@
 {
   "allikad": {
     "hind": {
-      "uuendatud": "2026-11-30T10:11:51Z",
+      "uuendatud": "2026-11-30T10:52:16Z",
       "viga": null
     },
     "susteem": {
-      "uuendatud": "2026-11-30T10:11:51Z",
+      "uuendatud": "2026-11-30T10:52:16Z",
       "viga": null
     },
     "allikad": {
-      "uuendatud": "2026-11-30T10:11:51Z",
+      "uuendatud": "2026-11-30T10:52:16Z",
       "viga": null
     },
     "tootmisliigid": {
-      "viga": "ENTSOE_TOKEN puudub"
+      "uuendatud": "2026-11-30T10:52:16Z",
+      "viga": null
     },
     "ulekanded": {
-      "viga": "ENTSOE_TOKEN puudub"
+      "uuendatud": "2026-11-30T10:52:16Z",
+      "viga": null
     }
   },
-  "kaivitatud": "2026-11-30T10:11:51Z"
+  "kaivitatud": "2026-11-30T10:52:16Z"
 }
