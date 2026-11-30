@@ -1,4 +1,23 @@
 {
-  "allikad": {},
-  "kaivitatud": "2026-11-30T05:08:00Z"
+  "allikad": {
+    "hind": {
+      "uuendatud": "2026-11-30T10:11:51Z",
+      "viga": null
+    },
+    "susteem": {
+      "uuendatud": "2026-11-30T10:11:51Z",
+      "viga": null
+    },
+    "allikad": {
+      "uuendatud": "2026-11-30T10:11:51Z",
+      "viga": null
+    },
+    "tootmisliigid": {
+      "viga": "ENTSOE_TOKEN puudub"
+    },
+    "ulekanded": {
+      "viga": "ENTSOE_TOKEN puudub"
+    }
+  },
+  "kaivitatud": "2026-11-30T10:11:51Z"
 }
