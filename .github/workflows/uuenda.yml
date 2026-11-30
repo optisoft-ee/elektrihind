@@ -37,5 +37,8 @@ jobs:
             echo "Muudatusi pole"
           else
             git commit -m "Andmed $(date -u +%Y-%m-%dT%H:%MZ)"
-            git push
+            for i in 1 2 3; do
+              git pull --rebase -q origin main && git push && break
+              sleep 5
+            done
           fi
