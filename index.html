@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elektri tunnihind Eestis</title>
+<meta name="description" content="Eesti elektri tunnihind koos Elektrilevi Võrk 2 ja riiklike tasudega, hinna põhjused, taastuvenergia ja ülekanded naabritega. Uueneb iga tund.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+  --color-bg:#fbfaf7;--color-panel:#ffffff;--color-fg:#1d1d1b;--color-fg-muted:#5f5e59;--color-border-line:#e4e1d8;--color-warn:#d38b12;--color-ok:#2e7d32;--color-bad:#c62828;
+  --cds-text-secondary:#6b6a64;--cds-chart-grid:#ece9e1;--cds-chart-axis:#bdb9ad;--cds-chart-reference:#8a877d;--cds-chart-status-critical:#d32f2f;
+  --cds-surface-popover:#ffffff;--cds-border:#dcd8cd;--cds-shadow-popover:0 6px 24px rgba(0,0,0,.12);
+  --font-anthropic-sans:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--font-anthropic-serif:"Source Serif 4",Georgia,serif;
+  --cds-font-size-caption:13px;--cds-font-size-body:16px;--cds-font-size-heading:19px;--cds-font-size-title:34px;--cds-font-weight-medium:600;
+  --cds-gap-xs:4px;--cds-gap-sm:8px;--cds-gap-md:16px;--cds-gap-lg:24px;--cds-pad-md:12px;--cds-pad-lg:18px;--cds-radius:10px;
+  --skel:#ece9e1}
+@media (prefers-color-scheme:dark){:root{
+  --color-bg:#161615;--color-panel:#1f1f1d;--color-fg:#ecebe6;--color-fg-muted:#a9a79f;--color-border-line:#34332f;--color-warn:#e0a43a;
+  --cds-text-secondary:#a9a79f;--cds-chart-grid:#2c2b28;--cds-chart-axis:#55534d;--cds-chart-reference:#8a877d;--cds-chart-status-critical:#ef5350;
+  --cds-surface-popover:#262624;--cds-border:#3b3a35;--cds-shadow-popover:0 6px 24px rgba(0,0,0,.5);--skel:#2c2b28}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--color-bg);color:var(--color-fg);font:16px/1.55 var(--font-anthropic-sans);overflow-x:clip}
+.wrap{max-width:1180px;margin:0 auto;padding:clamp(16px,4vw,40px) max(4vw,14px)}
+a{color:inherit}
+.dash-skeleton{color:transparent!important;background:var(--skel);border-radius:4px;min-width:3ch;display:inline-block}
+.fig.dash-skeleton{display:block;min-height:240px}
+
+.eh{display:grid;gap:var(--cds-gap-lg);font-family:var(--font-anthropic-sans);color:var(--color-fg)}
+.eh h1{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);margin:0;line-height:1.1}
+.eh h2{font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium);margin:0 0 var(--cds-gap-xs)}
+.eh .lead{font-size:var(--cds-font-size-body);margin:var(--cds-gap-xs) 0 0;max-width:70ch}
+.eh .muted{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption)}
+.eh .bar{display:flex;flex-wrap:wrap;gap:var(--cds-gap-sm);align-items:center;justify-content:space-between}
+.eh .seg{display:inline-flex;border:1px solid var(--color-border-line);border-radius:var(--cds-radius);overflow:hidden}
+.eh .seg button{font:inherit;font-size:var(--cds-font-size-caption);padding:8px 14px;min-height:40px;border:0;background:transparent;color:var(--color-fg);cursor:pointer}
+.eh .seg button[aria-pressed=true]{background:var(--color-fg);color:var(--color-bg)}
+.eh .seg button:disabled{opacity:.4;cursor:default}
+.eh .seg button:focus-visible{outline:2px solid var(--color-warn);outline-offset:-2px}
+.eh .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:var(--cds-gap-md)}
+.eh .card{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-lg);display:grid;gap:4px;align-content:start}
+.eh .big{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.1}
+.eh .unit{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.eh .panel{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-lg)}
+.eh .fig{position:relative;min-height:300px}
+.eh .fig svg{display:block;width:100%;overflow:visible}
+.eh .fig text{fill:var(--cds-text-secondary);font-size:var(--cds-font-size-caption)}
+.eh .tip{position:absolute;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:var(--cds-radius);padding:8px 10px;font-size:var(--cds-font-size-caption);min-width:170px;z-index:2}
+.eh .tip div{display:flex;justify-content:space-between;gap:12px;font-variant-numeric:tabular-nums}
+.eh .legend{display:flex;flex-wrap:wrap;gap:var(--cds-gap-md);font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin:var(--cds-gap-xs) 0}
+.eh .legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.eh .legend i.dash{height:0;border-top:2px dashed currentColor;width:14px;border-radius:0}
+.eh .tw{overflow-x:auto}
+.eh table{border-collapse:collapse;width:100%;font-size:var(--cds-font-size-caption);font-variant-numeric:tabular-nums}
+.eh th,.eh td{padding:6px 8px;border-bottom:1px solid var(--color-border-line);text-align:right;white-space:nowrap}
+.eh th:first-child,.eh td:first-child,.eh .tl{text-align:left}
+.eh th{font-weight:var(--cds-font-weight-medium);color:var(--color-fg-muted)}
+.eh th[title]{text-decoration:underline dotted;cursor:help}
+.eh tr.now td{font-weight:var(--cds-font-weight-medium);background:color-mix(in srgb,var(--color-fg) 6%,transparent)}
+.eh .chip{display:inline-block;padding:1px 6px;border-radius:999px;border:1px solid var(--color-border-line)}
+.eh .hoiatus{margin:0;padding:var(--cds-pad-md);border:1px solid var(--color-warn);border-radius:var(--cds-radius);color:var(--color-fg);background:color-mix(in srgb,var(--color-warn) 12%,transparent);font-size:var(--cds-font-size-body)}
+.eh .why{margin:var(--cds-gap-sm) 0 0;padding-left:1.3em;display:grid;gap:var(--cds-gap-sm);font-size:var(--cds-font-size-body);max-width:80ch}
+.eh .why b{font-weight:var(--cds-font-weight-medium);font-variant-numeric:tabular-nums}
+.eh details summary{cursor:pointer;font-weight:var(--cds-font-weight-medium)}
+.eh .allikad-list{margin:var(--cds-gap-sm) 0 0;padding-left:1.2em;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+@media (max-width:600px){:root{--cds-font-size-title:28px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<div class="eh">
+  <header id="pais">
+    <h1>Elektri tunnihind Eestis</h1>
+    <p class="lead" id="kokkuvote">Praegu, kell <b data-draw="l-tund" class="dash-skeleton">—</b>, maksab kilovatt-tund <b data-draw="l-hind" class="dash-skeleton">—</b> senti, millest <b data-draw="l-osa" class="dash-skeleton">—</b> % on börsihind ja ülejäänu võrgutasu, riiklikud tasud ning maksud.</p>
+    <p class="muted">Enefit Muutuv (börsihind) + Elektrilevi Võrk 2. Andmed: Elering ja ENTSO-E, uuenevad automaatselt iga tund (viimati <span data-draw="uuendatud">—</span>). „Praegune“ tund vahetub lehel ise iga tunni alguses.</p>
+  </header>
+
+  <div class="bar" id="valikud">
+    <div class="seg" role="group" aria-label="Päev">
+      <button type="button" class="js-paev" data-paev="0" aria-pressed="true">Täna</button>
+      <button type="button" class="js-paev" data-paev="1" aria-pressed="false">Homme</button>
+    </div>
+    <div class="seg" role="group" aria-label="Käibemaks">
+      <button type="button" class="js-km" data-km="0" aria-pressed="true">Käibemaksuta</button>
+      <button type="button" class="js-km" data-km="1" aria-pressed="false">Käibemaksuga</button>
+    </div>
+  </div>
+
+  <section class="cards" id="hinnakaardid">
+    <div class="card" id="k-praegu"><span class="muted">Praegune tunnihind</span><span class="big" data-draw="k-now">—</span><span class="unit">s/kWh, kell <span data-draw="k-now-t">—</span></span></div>
+    <div class="card" id="k-borsiosa"><span class="muted">Börsi osa praegusest hinnast</span><span class="big" data-draw="k-osa">—</span><span class="unit">ülejäänu on tasud ja maksud</span></div>
+    <div class="card" id="k-keskmine"><span class="muted">Päeva keskmine, <span data-draw="k-paev">—</span></span><span class="big" data-draw="k-avg">—</span><span class="unit">s/kWh</span></div>
+    <div class="card" id="k-odavaim"><span class="muted">Odavaim tund</span><span class="big" data-draw="k-min">—</span><span class="unit">s/kWh, kell <span data-draw="k-min-t">—</span></span></div>
+    <div class="card" id="k-kalleim"><span class="muted">Kalleim tund</span><span class="big" data-draw="k-max">—</span><span class="unit">s/kWh, kell <span data-draw="k-max-t">—</span></span></div>
+  </section>
+
+  <p data-draw="vananenud"></p>
+
+  <section class="panel" id="analuus">
+    <h2>Miks hind kell <span data-draw="an-tund">—</span> just selline on</h2>
+    <ol class="why">
+      <li id="an-koostis"><b>Börs määrab suurema osa hinnast.</b> Börsihind moodustab lõpphinnast <b data-draw="an-osa">—</b>. Ülejäänud <b data-draw="an-pusiv">—</b> s/kWh on Elektrilevi Võrk 2 <span data-draw="an-tariif">—</span>tariif <b data-draw="an-vork">—</b> s/kWh ning riiklikud tasud koos Enefiti tasakaalustamisvõimsuse kuluga <b data-draw="an-muud">—</b> s/kWh. Täpne jaotus on lehe lõpus tasude tabelis. Need osad börsist ei sõltu.</li>
+      <li id="an-naabrid"><b>Hind kujuneb koos naabritega.</b> <span data-draw="an-var"></span>
+        <span data-var="balti">Eesti börsihind <b data-draw="an-ee-1">—</b> €/MWh on sama mis Lätis, kuid <b data-draw="an-vfi-1">—</b> €/MWh kõrgem kui Soomes. Päev-ette turul tekib kahe hinnapiirkonna vahel hinnavahe ainult siis, kui nendevahelise ühenduse turule antud võimsus on täielikult kasutusel. Järelikult on Soome ühendused (Estlink 1 ja 2) Soomest Eesti suunas täis ja Eesti hind kujuneb koos Lätiga.</span>
+        <span data-var="soome" hidden>Eesti börsihind <b data-draw="an-ee-2">—</b> €/MWh on sama mis Soomes: Estlinkil on vaba võimsust ja Eesti saab Soome hinna. Lätis on hind <b data-draw="an-lv-2">—</b> €/MWh.</span>
+        <span data-var="eraldi" hidden>Eesti börsihind <b data-draw="an-ee-3">—</b> €/MWh erineb nii Soome (<b data-draw="an-fi-3">—</b>) kui ka Läti (<b data-draw="an-lv-3">—</b>) hinnast. Seega on täis nii Estlink kui ka ühendus Lätiga ja Eesti hind kujuneb omaette.</span>
+        <span>Päev-ette turu plaani järgi liigub sel tunnil <span data-draw="an-fis">—</span> <b data-draw="an-fiv">—</b> MW (tunni suurim 15 minuti väärtus <b data-draw="an-fim">—</b> MW), <span data-draw="an-lvs">—</span> <b data-draw="an-lvv">—</b> MW ja NordBaltiga <span data-draw="an-ses">—</span> <b data-draw="an-sev">—</b> MW.</span>
+        <span class="muted">Ühenduse täitumist järeldan tunni keskmistest hindadest. Plaanitud ülekanne on ENTSO-E päev-ette turu tulemus, mitte mõõdetud vool.</span></li>
+      <li id="an-bilanss"><b>Oma tootmisest jääb puudu või üle.</b> Eleringi prognoosi järgi toodavad Eesti jaamad sel tunnil <b data-draw="an-toot">—</b> MW ja tarbimine on <b data-draw="an-tarb">—</b> MW. <span data-draw="an-bvar"></span><span data-bvar="puudu">Seega tuleb <b data-draw="an-puud-1">—</b> tarbimisest importida.</span><span data-bvar="yle" hidden>Seega on tootmist tarbimisest <b data-draw="an-puud-2">—</b> rohkem ja ülejääk eksporditakse.</span></li>
+      <li id="an-polev"><b>Põlevkivi katab suure osa tootmisest.</b> Viimasel mõõdetud tunnil (kell <span data-draw="an-pt">—</span>) tootsid põlevkivijaamad <b data-draw="an-pmw">—</b> MW ehk <b data-draw="an-posa">—</b> Eesti tootmisest. ENTSO-E arvestab need eraldi liigina „põlevkivi“ (Fossil Oil shale). Maagaasijaamad on teine liik ja andsid samal tunnil <b data-draw="an-gaas">—</b> MW. Põlevkivijaamade tootmiskulu on CO₂ kvoodi tõttu kõrge, nii et kui neid on palju vaja, on ka börsihind sageli kõrge.</li>
+      <li id="an-taastuv"><b>Tuult ja päikest on päeva keskmisest <span data-draw="an-tsuund">—</span>.</b> ENTSO-E prognoosi järgi tuleb sel tunnil tuulest ja päikesest <b data-draw="an-tmw">—</b> MW, mis on <b data-draw="an-tpaev">—</b> selle päeva keskmisest. Mida vähem on tuult ja päikest, seda rohkem tuleb toota kallimates jaamades või importida.</li>
+      <li id="an-paev"><b>Päeva kontekst.</b> Börsihind on sel tunnil <b data-draw="an-bpaev">—</b> päeva keskmisest. Gridio hinnaskaalal (<a href="https://gridio.io" rel="noopener">gridio.io</a>, kasutusel Elektrikellas) on see tase „<span data-draw="an-tase">—</span>“.</li>
+    </ol>
+    <h2 style="margin-top:var(--cds-gap-md)">Eesti ja naabrite börsihind, €/MWh</h2>
+    <div class="legend"><span><i style="background:var(--chart-bors)"></i>Eesti</span><span><i style="background:var(--chart-vork)"></i>Soome</span><span><i style="background:var(--chart-muud)"></i>Läti</span><span><i style="background:var(--chart-km)"></i>Leedu</span></div>
+    <div class="fig" data-draw="naabrid" style="min-height:240px"></div>
+    <p class="muted">Kui Eesti ja Soome joon kattuvad, saab Eesti Soome hinna. Kui Eesti joon on Läti joonega koos ja Soomest kõrgemal, on Soome ühendused täis. Hinnad on tunni keskmised 15-minutilistest hindadest, seega võib tunni sees olukord muutuda.</p>
+    <h2 style="margin-top:var(--cds-gap-md)">Plaanitud ülekanded ühendustel, MW</h2>
+    <div class="legend"><span><i style="background:var(--chart-bors)"></i>Soome → Eesti (Estlink 1 ja 2)</span><span><i style="background:var(--chart-muud)"></i>Läti → Eesti</span><span><i style="background:var(--chart-km)"></i>Rootsi → Leedu (NordBalt)</span></div>
+    <div class="fig" data-draw="ulekanne" style="min-height:240px"></div>
+    <p class="muted">Positiivne väärtus on import (Eestisse või Leetu), negatiivne on eksport. Väärtused on päev-ette turu plaan tunni keskmisena (ENTSO-E). Kõige suurem plaanitud import Soomest on olnud 1016 MW: kui joon on seal, on Estlink täis. NordBalt mõjutab Eesti hinda kaudselt. Kui Eesti hind on sama mis Lätis ja Leedus, kujuneb see ühise Balti hinnana ja NordBalti import kuulub selle pakkumise hulka. Kui Eesti hind on sama mis Soomes, mõjutab NordBalt seda vähem.</p>
+  </section>
+
+  <section class="panel" id="hinnagraafik">
+    <h2>Tunnihind koosneb börsihinnast ja püsivatest tasudest</h2>
+    <div class="legend"><span><i style="background:var(--chart-bors)"></i>Börsihind</span><span><i style="background:var(--chart-vork)"></i>Võrk 2</span><span><i style="background:var(--chart-muud)"></i>Lisatasud</span><span data-draw="leg-km"></span><span><i class="dash" style="color:var(--cds-chart-status-critical)"></i>Kõrge börsihind algab</span></div>
+    <div class="fig" data-draw="hinnad"></div>
+    <div class="legend" id="hinnatasemed"><span><i style="background:#2e7d32;opacity:.45"></i>super madal &lt; 0,28</span><span><i style="background:#2e7d32"></i>täitsa madal &gt; 0,28</span><span><i style="background:#5b6ee1"></i>harju keskmine &gt; 2,57</span><span><i style="background:#f2a83b"></i>kõrge, aga talutav &gt; 8,78</span><span><i style="background:#ef7a45"></i>nii kõrge, et ei triigiks &gt; 15,62</span><span><i style="background:#e5383b"></i>ajab südame pahaks &gt; 28,85</span></div>
+    <p class="muted">Värviriba tulpade all näitab tunni hinnataset. Tasemed on Gridio omad (<a href="https://gridio.io" rel="noopener">gridio.io</a>, kasutusel ka Elektrikellas <a href="https://elektrikell.ee" rel="noopener">elektrikell.ee</a>) ja põhinevad börsihinnal koos käibemaksuga (s/kWh), mitte lõpphinnal. Punktiirjoon on börsihinna kõrge taseme algus: 8,78 s/kWh käibemaksuga ehk 7,08 s/kWh käibemaksuta.</p>
+  </section>
+
+  <section class="panel" id="hinnatabel">
+    <h2>Tunnid ükshaaval, s/kWh</h2>
+    <div class="tw">
+      <table>
+        <thead><tr><th class="tl">Tund</th><th class="tl">Võrgutariif</th><th>Börs</th><th title="Elektrilevi Võrk 2 võrgutasu: päeval (E–R 7–22) 6,07, muul ajal 3,51 s/kWh">Võrk 2</th><th title="Taastuvenergia tasu 0,84 + varustuskindluse tasu 0,758 + elektriaktsiis 0,21 + Enefiti tasakaalustamisvõimsuse kulu 0,373 s/kWh">Lisatasud</th><th>Kokku km-ta</th><th>Kokku km-ga</th><th>Börsi osa, %</th><th class="tl">Hinnatase (Gridio)</th></tr></thead>
+        <tbody data-draw="tabel"></tbody>
+      </table>
+    </div>
+    <p class="muted"><b>Võrk 2</b> on Elektrilevi võrgutasu: päeval (E–R kell 7–22) 6,07 s/kWh, muul ajal 3,51 s/kWh. <b>Lisatasud</b> on taastuvenergia tasu 0,84, varustuskindluse tasu 0,758, elektriaktsiis 0,21 ja Enefiti tasakaalustamisvõimsuse kulu 0,373 s/kWh, kokku 2,18 s/kWh. Kõik summad on ilma käibemaksuta.</p>
+  </section>
+
+  <section id="taastuvenergia">
+    <h2>Taastuvenergia Eesti võrgus</h2>
+    <p class="muted">Tootmine liikide kaupa ENTSO-E andmetest, tarbimine Eleringist, MW (tunni keskmine). Viimane mõõdetud tund on hetkel, mil andmed võeti.</p>
+    <div class="cards">
+      <div class="card" id="r-praegu"><span class="muted">Taastuvenergia, viimane mõõdetud tund</span><span class="big" data-draw="r-now">—</span><span class="unit">MW kell <span data-draw="r-now-t">—</span>: tuul <span data-draw="r-tuul">—</span>, päike <span data-draw="r-paike-t">—</span>, biomass <span data-draw="r-bio">—</span>, hüdro <span data-draw="r-hudro">—</span></span></div>
+      <div class="card" id="r-osa"><span class="muted">Taastuvenergia osa Eesti tootmisest</span><span class="big" data-draw="r-osa">—</span><span class="unit">samal tunnil</span></div>
+      <div class="card" id="r-tarb"><span class="muted">Tarbimine samal tunnil</span><span class="big" data-draw="r-tarb">—</span><span class="unit">MW, millest taastuvenergia katab <span data-draw="r-katab">—</span></span></div>
+      <div class="card" id="r-polevkivi"><span class="muted">Põlevkivijaamad samal tunnil</span><span class="big" data-draw="r-polev">—</span><span class="unit">MW ehk <span data-draw="r-polev-osa">—</span> Eesti tootmisest</span></div>
+      <div class="card" id="r-prog"><span class="muted">Oodatav tuule- ja päikeseenergia, <span data-draw="r-paev">—</span></span><span class="big" data-draw="r-prog">—</span><span class="unit">MW keskmiselt, päikese tipp <span data-draw="r-paike">—</span> MW</span></div>
+    </div>
+  </section>
+
+  <section class="panel" id="taastuvgraafik">
+    <h2>Taastuvenergia allikate kaupa: tegelik ja prognoos</h2>
+    <div class="legend"><span><i style="background:var(--chart-bors)"></i>Tuul</span><span><i style="background:var(--chart-paike)"></i>Päike</span><span><i style="background:var(--chart-muud)"></i>Biomass</span><span><i style="background:var(--chart-vork)"></i>Hüdro</span><span><i class="dash" style="color:var(--chart-bors)"></i>Tuule prognoos</span><span><i class="dash" style="color:var(--chart-paike)"></i>Päikese prognoos</span></div>
+    <div class="fig" data-draw="taastuv"></div>
+    <p class="muted">Allikas: ENTSO-E Transparency Platform. Värvilised alad on mõõdetud tootmine, punktiirjooned on järgmise päeva tuule- ja päikeseprognoos. ENTSO-E päikese „tegelik“ tootmine võib Eesti kohta olla ebatäpne: see näitab vahel ka öösel mõnikümmend MW.</p>
+  </section>
+
+  <section class="panel" id="allikad">
+    <h2>Taastuvenergia allikad kuude kaupa</h2>
+    <p class="lead">Viimasel teadaoleval kuul (<span data-draw="a-kuu">—</span>) andis taastuvenergiast tuul <b data-draw="a-tuul">—</b>, päike <b data-draw="a-paike">—</b>, biomass <b data-draw="a-bio">—</b> ja hüdro <b data-draw="a-hudro">—</b>. Taastuvenergia moodustas Eesti tootmisest <b data-draw="a-osa">—</b>.</p>
+    <div class="legend"><span><i style="background:var(--chart-bors)"></i>Tuul</span><span><i style="background:var(--chart-paike)"></i>Päike</span><span><i style="background:var(--chart-muud)"></i>Biomass</span><span><i style="background:var(--chart-vork)"></i>Hüdro</span></div>
+    <div class="fig" data-draw="allikad"></div>
+    <p class="muted">GWh kuus, Eleringi kuubilanss. Kuu andmed jõuavad Eleringi umbes kahe kuu viivitusega.</p>
+  </section>
+
+  <details class="panel" id="tasud">
+    <summary>Arvutuses kasutatud tasud (september 2026 arvelt)</summary>
+    <p class="muted">Tunnihind = börsihind + tasakaalustamisvõimsuse kulu + võrgutasu (päev või öö) + taastuvenergia tasu + varustuskindluse tasu + elektriaktsiis. Käibemaks 24 % lisandub. Võrk 2 päevatariif kehtib E–R kell 7–22, öötariif muul ajal, nädalavahetusel ja riigipühadel. Kuutasud (Elektrilevi 6,80 €, Enefit 1,656 €) ei ole kWh hinnas.</p>
+    <div class="tw"><table><thead><tr><th class="tl">Tasu</th><th>s/kWh</th></tr></thead><tbody data-draw="tasutabel"></tbody></table></div>
+  </details>
+
+  <details class="panel" id="andmed">
+    <summary>Andmed ja allikad</summary>
+    <p class="muted">Andmed tõmbab iga tund GitHub Actions ja salvestab repo <a href="https://github.com/optisoft-ee/elektrihind" rel="noopener">optisoft-ee/elektrihind</a> kausta <code>data/</code>. Allikad: <a href="https://dashboard.elering.ee" rel="noopener">Elering</a> (börsihinnad, tootmine ja tarbimine, kuubilanss) ja <a href="https://transparency.entsoe.eu" rel="noopener">ENTSO-E Transparency Platform</a> (tootmine liikide kaupa, tuule- ja päikeseprognoos, plaanitud ülekanded). Iga faili saab alla laadida CSV-na:</p>
+    <ul class="allikad-list" data-draw="allikad-list"></ul>
+  </details>
+</div>
+</main>
+
+<script src="vendor/d3.min.js"></script>
+<script>
+// Väike asendus Claude'i andmelaua "dash" liidesele: loeb data/*.csv failid ja joonistab [data-draw] elemendid.
+{
+const FILES = {hind: 'hind.csv', susteem: 'susteem.csv', tootmisliigid: 'tootmisliigid.csv', ulekanded: 'ulekanded.csv', allikad: 'allikad.csv', tasud: 'tasud.csv', puhad: 'puhad.csv'};
+const store = {}, calcs = {}, draws = new Map(), onDataFns = [];
+let cache = {}, meta = null;
+const dash = window.dash = {
+  colors: ['#2f6fde', '#8b5cf6', '#e39b2e', '#d6457a', '#e8c547'],
+  data(id) {
+    if (store[id]) return store[id];
+    if (calcs[id]) return calcValue(id);
+    return {status: 'missing', data: []};
+  },
+  calc(id, def) { calcs[id] = def; },
+  draw(name, fn) {
+    if (fn) { draws.set(name, fn); return; }
+    for (const el of document.querySelectorAll(`[data-draw="${name}"]`)) run(name, el);
+  },
+  onData(fn) { onDataFns.push(fn); },
+  refresh(id) { if (FILES[id]) load(id).then(renderAll); },
+  meta: () => meta
+};
+function calcValue(id) {
+  if (cache[id]) return cache[id];
+  const def = calcs[id], ins = def.inputs.map(i => dash.data(i));
+  let res;
+  if (ins.some(x => x.status === 'loading')) res = {status: 'loading', data: null};
+  else if (ins.some(x => x.status !== 'ok')) res = {status: 'error', data: null};
+  else { try { res = {status: 'ok', data: def.fn(...ins.map(x => x.data))}; } catch (e) { console.error(id, e); res = {status: 'error', data: null}; } }
+  return (cache[id] = res);
+}
+function run(name, el) { const fn = draws.get(name); if (!fn) return; try { fn(el); } catch (e) { console.error('draw', name, e); } }
+function renderAll() {
+  cache = {};
+  for (const fn of onDataFns) { try { fn(); } catch (e) { console.error(e); } }
+  for (const el of document.querySelectorAll('[data-draw]')) run(el.dataset.draw, el);
+}
+async function load(id) {
+  if (!store[id]) store[id] = {status: 'loading', data: []};
+  try {
+    const r = await fetch('data/' + FILES[id] + '?t=' + Date.now(), {cache: 'no-store'});
+    if (!r.ok) throw new Error(r.status);
+    const rows = d3.csvParse(await r.text());
+    store[id] = {status: 'ok', data: rows, columns: rows.columns};
+  } catch (e) { console.error(id, e); store[id] = {status: 'error', data: [], message: String(e)}; }
+}
+async function loadMeta() { try { meta = await fetch('data/meta.json?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.json() : null); } catch (e) { meta = null; } }
+window.__ehStart = async () => {
+  for (const id of Object.keys(FILES)) store[id] = {status: 'loading', data: []};
+  renderAll();
+  await Promise.all([...Object.keys(FILES).map(load), loadMeta()]);
+  renderAll();
+  let w = innerWidth, t;
+  addEventListener('resize', () => { if (innerWidth === w) return; w = innerWidth; clearTimeout(t); t = setTimeout(renderAll, 150); });
+  setInterval(async () => { await Promise.all(['hind', 'susteem', 'tootmisliigid', 'ulekanded'].map(load).concat([loadMeta()])); renderAll(); }, 10 * 60 * 1000);
+};
+}
+</script>
+
+<script>
+{
+const nr = (v, d = 2) => v == null || isNaN(v) ? '—' : Number(v).toLocaleString('et-EE', {minimumFractionDigits: d, maximumFractionDigits: d});
+const pick = (t, k) => { const r = t.find(x => x.voti === k); return r ? +r.s_kwh : 0; };
+const r2 = v => Math.round(v * 100) / 100;
+// Gridio (gridio.io, Elektrikell) hinnatasemed: börsihind koos käibemaksuga, s/kWh
+const TASEMED = [[28.85, 'ajab südame pahaks', '#e5383b'], [15.62, 'nii kõrge, et ei triigiks', '#ef7a45'], [8.78, 'kõrge, aga talutav', '#f2a83b'], [2.57, 'harju keskmine', '#5b6ee1'], [0.28, 'täitsa madal', '#2e7d32'], [-Infinity, 'super madal', '#2e7d32']];
+const KORGE_KM = 8.78;
+window.__ehTase = s => TASEMED.find(([p]) => s > p) || TASEMED[TASEMED.length - 1];
+
+dash.calc('tunnid', {
+  inputs: ['hind', 'tasud', 'puhad'],
+  fn: (hind, tasud, puhad) => {
+    const pyhad = new Set(puhad.map(p => p.kuupaev));
+    const km = pick(tasud, 'km') / 100;
+    const muud = pick(tasud, 'tasakaal') + pick(tasud, 'taastuv') + pick(tasud, 'varustus') + pick(tasud, 'aktsiis');
+    return hind.filter(r => r.bors_eur_mwh !== null && r.bors_eur_mwh !== '').map(r => {
+      const kuupaev = r.aeg.slice(0, 10), tund = +r.aeg.slice(11, 13);
+      const np = new Date(kuupaev + 'T12:00:00Z').getUTCDay();
+      const paev = np >= 1 && np <= 5 && !pyhad.has(kuupaev) && tund >= 7 && tund < 22;
+      const bors = +r.bors_eur_mwh / 10;
+      const vork = pick(tasud, paev ? 'vork_paev' : 'vork_oo');
+      const kokku = bors + vork + muud;
+      return {aeg: r.aeg, kuupaev, tund, tariif: paev ? 'päev' : 'öö', bors: r2(bors), vork: r2(vork), muud: r2(muud),
+        kokku: r2(kokku), km: r2(kokku * km), kokku_km: r2(kokku * (1 + km)), bors_osa: kokku ? Math.round(bors / kokku * 1000) / 10 : null,
+        bors_km: r2(bors * (1 + km)), tase: TASEMED.find(([p]) => bors * (1 + km) > p)[1]};
+    });
+  }
+});
+
+dash.calc('paevad', {
+  inputs: ['tunnid'],
+  fn: (tunnid) => {
+    const m = d3.group(tunnid, r => r.kuupaev);
+    return [...m].map(([kuupaev, rr]) => ({kuupaev, keskmine: r2(d3.mean(rr, r => r.kokku)), keskmine_km: r2(d3.mean(rr, r => r.kokku_km)), tunde: rr.length}));
+  }
+});
+
+dash.calc('susteem_tund', {
+  inputs: ['susteem'],
+  fn: (susteem) => {
+    const m = new Map();
+    for (const r of susteem) {
+      const o = m.get(r.aeg) || {aeg: r.aeg, kuupaev: r.aeg.slice(0, 10)};
+      const n = v => v === null || v === '' ? null : +v;
+      if (r.liik === 'tegelik') { o.taastuv_tegelik = n(r.taastuv); o.tootmine_tegelik = n(r.tootmine); o.tarbimine_tegelik = n(r.tarbimine); }
+      else { o.taastuv_prognoos = n(r.taastuv); o.paike_prognoos = n(r.paike); o.tootmine_prognoos = n(r.tootmine); o.tarbimine_prognoos = n(r.tarbimine); }
+      m.set(r.aeg, o);
+    }
+    return [...m.values()].sort((a, b) => a.aeg < b.aeg ? -1 : 1);
+  }
+});
+
+dash.calc('liigid_tund', {
+  inputs: ['tootmisliigid', 'susteem_tund'],
+  fn: (tootmisliigid, susteem_tund) => {
+    const LIIGID = ['tuul', 'paike', 'bio', 'hudro', 'polevkivi', 'gaas', 'turvas', 'jaatmed', 'muu'];
+    const n = v => v === '' || v == null ? null : +v;
+    const tarb = new Map(susteem_tund.map(r => [r.aeg, r.tarbimine_tegelik ?? r.tarbimine_prognoos]));
+    const m = new Map();
+    for (const r of tootmisliigid) {
+      const o = m.get(r.aeg) || {aeg: r.aeg, kuupaev: r.aeg.slice(0, 10)};
+      if (r.liik === 'tegelik') { for (const k of LIIGID) o[k] = n(r[k]); }
+      else { o.tuul_p = n(r.tuul); o.paike_p = n(r.paike); }
+      m.set(r.aeg, o);
+    }
+    return [...m.values()].sort((a, b) => a.aeg < b.aeg ? -1 : 1).map(o => {
+      if (o.tuul == null) return o;
+      const taastuv = Math.round((o.tuul ?? 0) + (o.paike ?? 0) + (o.bio ?? 0) + (o.hudro ?? 0));
+      const kokku = LIIGID.reduce((s, k) => s + (o[k] ?? 0), 0), t = tarb.get(o.aeg);
+      return {...o, taastuv, kokku: Math.round(kokku), tarbimine: t == null ? null : Math.round(t),
+        taastuv_osa: kokku ? Math.round(taastuv / kokku * 1000) / 10 : null,
+        taastuv_katab: t ? Math.round(taastuv / t * 1000) / 10 : null,
+        polevkivi_osa: kokku ? Math.round((o.polevkivi ?? 0) / kokku * 1000) / 10 : null};
+    });
+  }
+});
+
+dash.calc('paevad_taastuv', {
+  inputs: ['liigid_tund'],
+  fn: (liigid_tund) => [...d3.group(liigid_tund.filter(r => r.tuul_p != null), r => r.kuupaev)].map(([kuupaev, rr]) => ({
+    kuupaev, taastuv_kesk: Math.round(d3.mean(rr, r => r.tuul_p + (r.paike_p ?? 0))), tuul_kesk: Math.round(d3.mean(rr, r => r.tuul_p)), paike_tipp: Math.round(d3.max(rr, r => r.paike_p ?? 0))
+  }))
+});
+
+const tz = 'Europe/Tallinn';
+const tallinn = () => new Intl.DateTimeFormat('sv-SE', {timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hour12: false}).format(new Date()).replace(' ', 'T') + ':00';
+const S = window.__eh = {paev: 0, km: false};
+const kuuP = k => { const [, m, d] = k.split('-'); return `${+d}.${+m}`; };
+const paevad = () => { const t = dash.data('tunnid'); return t.status === 'ok' ? [...new Set(t.data.map(r => r.kuupaev))].sort() : []; };
+const tana = () => { const p = paevad(); const n = tallinn().slice(0, 10); if (p.includes(n)) return n; return p.length ? p[p.length - 1] : n; };
+const valitudPaev = () => { const p = paevad(), t = tana(), i = p.indexOf(t); return (S.paev === 1 && p[i + 1]) ? p[i + 1] : t; };
+const praeguRida = () => { const t = dash.data('tunnid'); if (t.status !== 'ok' || !t.data.length) return null; const k = tallinn(); return t.data.find(r => r.aeg === k) || t.data[t.data.length - 1]; };
+const hk = r => S.km ? r.kokku_km : r.kokku;
+const tyhi = (el, msg) => { el.classList.remove('dash-skeleton'); el.textContent = msg; };
+const loading = id => dash.data(id).status === 'loading';
+const fail = id => !['ok', 'loading'].includes(dash.data(id).status);
+const valmis = (el, id) => { if (loading(id)) { el.classList.add('dash-skeleton'); return false; } el.classList.remove('dash-skeleton'); if (fail(id)) { el.textContent = '—'; return false; } return true; };
+const kirjuta = (el, text) => { el.textContent = text; };
+
+const ALL = ['l-tund', 'l-hind', 'l-osa', 'k-now', 'k-now-t', 'k-osa', 'k-paev', 'k-avg', 'k-min', 'k-min-t', 'k-max', 'k-max-t', 'hinnad', 'tabel', 'leg-km', 'naabrid', 'ulekanne'];
+for (const b of document.querySelectorAll('.js-paev')) b.addEventListener('click', () => { if (b.disabled) return; S.paev = +b.dataset.paev; for (const x of document.querySelectorAll('.js-paev')) x.setAttribute('aria-pressed', String(x === b)); ALL.forEach(n => dash.draw(n)); });
+for (const b of document.querySelectorAll('.js-km')) b.addEventListener('click', () => { S.km = b.dataset.km === '1'; for (const x of document.querySelectorAll('.js-km')) x.setAttribute('aria-pressed', String(x === b)); ALL.forEach(n => dash.draw(n)); });
+dash.onData(() => { const p = paevad(), i = p.indexOf(tana()), olemas = i >= 0 && !!p[i + 1]; for (const b of document.querySelectorAll('.js-paev')) { if (b.dataset.paev === '1') b.disabled = !olemas; } if (S.paev === 1 && !olemas) { S.paev = 0; for (const b of document.querySelectorAll('.js-paev')) b.setAttribute('aria-pressed', String(b.dataset.paev === '0')); } });
+
+dash.draw('uuendatud', el => {
+  const m = dash.meta(); const t = m && m.kaivitatud ? new Date(m.kaivitatud) : null;
+  el.textContent = t ? new Intl.DateTimeFormat('et-EE', {timeZone: tz, day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit'}).format(t) : '—';
+});
+dash.draw('allikad-list', el => {
+  const m = dash.meta(); el.replaceChildren();
+  const nimed = {hind: 'Börsihinnad (Eesti, Soome, Läti, Leedu)', susteem: 'Tootmine ja tarbimine (Elering)', tootmisliigid: 'Tootmine liikide kaupa (ENTSO-E)', ulekanded: 'Plaanitud ülekanded (ENTSO-E)', allikad: 'Taastuvenergia kuubilanss (Elering)', tasud: 'Tasud (Enefiti arvelt)', puhad: 'Riigipühad'};
+  for (const [id, nimi] of Object.entries(nimed)) {
+    const li = document.createElement('li'); const a = document.createElement('a'); a.href = 'data/' + id + '.csv'; a.textContent = nimi; li.append(a);
+    const info = m && m.allikad && m.allikad[id];
+    if (info && info.uuendatud) li.append(' · uuendatud ' + new Intl.DateTimeFormat('et-EE', {timeZone: tz, day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit'}).format(new Date(info.uuendatud)));
+    if (info && info.viga) li.append(' · viimane uuendus ebaõnnestus');
+    el.append(li);
+  }
+});
+
+dash.draw('l-tund', el => { if (!valmis(el, 'tunnid')) return; const r = praeguRida(); el.textContent = r ? r.aeg.slice(11, 16) : '—'; });
+dash.draw('l-hind', el => { if (!valmis(el, 'tunnid')) return; const r = praeguRida(); if (!r) return tyhi(el, '—'); kirjuta(el, nr(hk(r))); });
+dash.draw('l-osa', el => { if (!valmis(el, 'tunnid')) return; const r = praeguRida(); if (!r) return tyhi(el, '—'); kirjuta(el, nr(r.bors_osa, 1)); });
+dash.draw('k-now', el => { if (!valmis(el, 'tunnid')) return; const r = praeguRida(); if (!r) return tyhi(el, '—'); kirjuta(el, nr(hk(r))); });
+dash.draw('k-now-t', el => { const r = praeguRida(); el.textContent = r ? `${r.aeg.slice(11, 16)} (${kuuP(r.kuupaev)}), ${r.tariif}atariif` : '—'; });
+dash.draw('k-osa', el => { if (!valmis(el, 'tunnid')) return; const r = praeguRida(); if (!r) return tyhi(el, '—'); kirjuta(el, nr(r.bors_osa, 1) + ' %'); });
+dash.draw('k-paev', el => { el.textContent = paevad().length ? kuuP(valitudPaev()) : '—'; });
+dash.draw('k-avg', el => { if (!valmis(el, 'paevad')) return; const d = valitudPaev(), r = dash.data('paevad').data.find(x => x.kuupaev === d); if (!r) return tyhi(el, '—'); el.textContent = nr(S.km ? r.keskmine_km : r.keskmine); });
+const ext = (f) => { const t = dash.data('tunnid'); if (t.status !== 'ok') return null; const rr = t.data.filter(r => r.kuupaev === valitudPaev()); return rr.length ? rr.reduce((a, b) => f(hk(b), hk(a)) ? b : a) : null; };
+dash.draw('k-min', el => { if (!valmis(el, 'tunnid')) return; const r = ext((a, b) => a < b); if (!r) return tyhi(el, '—'); kirjuta(el, nr(hk(r))); });
+dash.draw('k-min-t', el => { const r = ext((a, b) => a < b); el.textContent = r ? r.aeg.slice(11, 16) : '—'; });
+dash.draw('k-max', el => { if (!valmis(el, 'tunnid')) return; const r = ext((a, b) => a > b); if (!r) return tyhi(el, '—'); kirjuta(el, nr(hk(r))); });
+dash.draw('k-max-t', el => { const r = ext((a, b) => a > b); el.textContent = r ? r.aeg.slice(11, 16) : '—'; });
+dash.draw('leg-km', el => { el.replaceChildren(); if (!S.km) return; const i = document.createElement('i'); i.style.background = 'var(--chart-km)'; el.append(i, 'Käibemaks'); });
+
+const colors = () => ({bors: dash.colors[0], vork: dash.colors[1], muud: dash.colors[2], km: dash.colors[3], paike: dash.colors[4] || dash.colors[2]});
+for (const el of document.querySelectorAll('.eh')) { const c = colors(); el.style.setProperty('--chart-bors', c.bors); el.style.setProperty('--chart-vork', c.vork); el.style.setProperty('--chart-muud', c.muud); el.style.setProperty('--chart-km', c.km); el.style.setProperty('--chart-paike', c.paike); }
+
+const teade = (el, t) => { el.replaceChildren(); const p = document.createElement('p'); p.className = 'muted'; p.textContent = t; el.append(p); };
+
+dash.draw('hinnad', el => {
+  const t = dash.data('tunnid');
+  if (t.status === 'loading') { el.classList.add('dash-skeleton'); return; }
+  el.classList.remove('dash-skeleton');
+  if (t.status !== 'ok') return teade(el, 'Hinnaandmeid ei õnnestunud laadida.');
+  const rows = t.data.filter(r => r.kuupaev === valitudPaev());
+  if (!rows.length) return teade(el, 'Selle päeva hindu veel ei ole.');
+  const c = colors(), W = el.clientWidth, H = 312, m = {t: 10, r: 8, b: 38, l: 40};
+  const keys = S.km ? ['bors', 'vork', 'muud', 'km'] : ['bors', 'vork', 'muud'];
+  const x = d3.scaleBand(rows.map(r => r.aeg), [m.l, W - m.r]).padding(0.15);
+  const lo = Math.min(0, d3.min(rows, r => r.bors)), hi = d3.max(rows, r => hk(r) + Math.max(0, -r.bors));
+  const y = d3.scaleLinear([lo, hi], [H - m.b, m.t]).nice();
+  el.replaceChildren();
+  const svg = d3.select(el).append('svg').attr('height', H).attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', 'Tunnihinna koostis tundide kaupa: börsihind, võrgutasu ja lisatasud');
+  svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(W - m.l - m.r)).tickFormat(v => nr(v, 0))).call(g => { g.select('.domain').remove(); g.selectAll('line').style('stroke', 'var(--cds-chart-grid)'); });
+  const step = W < 520 ? 4 : 2;
+  svg.append('g').attr('transform', `translate(0,${H - m.b + 10})`).call(d3.axisBottom(x).tickValues(rows.filter((r, i) => i % step === 0).map(r => r.aeg)).tickFormat(a => a.slice(11, 13))).call(g => { g.select('.domain').remove(); g.selectAll('line').remove(); });
+  for (const r of rows) { const tv = window.__ehTase(r.bors_km); svg.append('rect').attr('x', x(r.aeg)).attr('width', x.bandwidth()).attr('y', H - m.b + 3).attr('height', 6).attr('rx', 1).style('fill', tv[2]).style('opacity', tv[1] === 'super madal' ? 0.45 : 1); }
+  const now = praeguRida();
+  for (const r of rows) {
+    let acc = 0;
+    const g = svg.append('g');
+    if (r.bors < 0) { g.append('rect').attr('x', x(r.aeg)).attr('width', x.bandwidth()).attr('y', y(0)).attr('height', y(r.bors) - y(0)).style('fill', c.bors); }
+    for (const k of keys) {
+      const v = k === 'bors' ? Math.max(0, r.bors) : r[k];
+      g.append('rect').attr('x', x(r.aeg)).attr('width', x.bandwidth()).attr('y', y(acc + v)).attr('height', Math.max(0, y(acc) - y(acc + v))).style('fill', c[k]).style('opacity', now && now.aeg !== r.aeg && now.kuupaev === r.kuupaev ? 0.8 : 1);
+      acc += v;
+    }
+    if (now && now.aeg === r.aeg) svg.append('text').attr('x', x(r.aeg) + x.bandwidth() / 2).attr('y', y(acc) - 4).attr('text-anchor', 'middle').text('praegu');
+  }
+  const kmM = 1 + pick(dash.data('tasud').data || [], 'km') / 100 || 1.24;
+  const yk = y(KORGE_KM / kmM);
+  svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', yk).attr('y2', yk).style('stroke', 'var(--cds-chart-status-critical)').style('stroke-width', 1.5).style('stroke-dasharray', '6 4');
+  svg.append('text').attr('x', W - m.r).attr('y', yk - 5).attr('text-anchor', 'end').style('fill', 'var(--cds-chart-status-critical)').text(W < 520 ? 'kõrge börsihind' : 'kõrge börsihind (≥ 8,78 s/kWh km-ga)');
+  const tip = d3.select(el).append('div').attr('class', 'tip').style('display', 'none');
+  svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', W - m.l - m.r).attr('height', H - m.t - m.b).style('fill', 'transparent')
+    .on('pointermove', ev => {
+      const [px] = d3.pointer(ev); const i = Math.max(0, Math.min(rows.length - 1, Math.floor((px - m.l) / x.step()))); const r = rows[i];
+      tip.style('display', 'block').html('');
+      tip.append('b').text(`${r.aeg.slice(11, 16)} · ${r.tariif}atariif`);
+      const line = (l, v) => { const d = tip.append('div'); d.append('span').text(l); d.append('span').text(v); };
+      line('Börs', nr(r.bors)); line('Võrk 2', nr(r.vork)); line('Lisatasud', nr(r.muud)); if (S.km) line('Käibemaks', nr(r.km));
+      line('Kokku', nr(hk(r)) + ' s/kWh'); line('Börsi osa', nr(r.bors_osa, 1) + ' %'); line('Hinnatase', r.tase);
+      const left = Math.min(W - 190, Math.max(0, x(r.aeg) + x.bandwidth() + 6));
+      tip.style('left', left + 'px').style('top', '8px');
+    })
+    .on('pointerleave', () => tip.style('display', 'none'));
+});
+
+dash.draw('tabel', el => {
+  const t = dash.data('tunnid'); el.replaceChildren();
+  if (t.status !== 'ok') return;
+  const now = praeguRida();
+  for (const r of t.data.filter(r => r.kuupaev === valitudPaev())) {
+    const tr = document.createElement('tr'); if (now && now.aeg === r.aeg) tr.className = 'now';
+    const cells = [r.aeg.slice(11, 16), r.tariif, nr(r.bors), nr(r.vork), nr(r.muud), nr(r.kokku), nr(r.kokku_km), nr(r.bors_osa, 1)];
+    cells.forEach((v, i) => { const td = document.createElement('td'); if (i < 2) td.className = 'tl'; td.textContent = v; tr.append(td); });
+    const tt = document.createElement('td'); tt.className = 'tl'; const ch = document.createElement('span'); ch.className = 'chip'; ch.style.borderColor = window.__ehTase(r.bors_km)[2]; ch.style.color = window.__ehTase(r.bors_km)[2]; ch.textContent = r.tase; tt.append(ch); tr.append(tt);
+    el.append(tr);
+  }
+});
+
+dash.draw('tasutabel', el => {
+  const t = dash.data('tasud'); el.replaceChildren(); if (t.status !== 'ok') return;
+  for (const r of t.data) { const tr = document.createElement('tr'); for (const [i, v] of [r.nimetus, r.voti === 'km' ? nr(+r.s_kwh, 0) + ' %' : nr(+r.s_kwh, 3)].entries()) { const td = document.createElement('td'); if (!i) td.className = 'tl'; td.textContent = v; tr.append(td); } el.append(tr); }
+});
+
+const viimaneTegelik = () => { const s = dash.data('liigid_tund'); if (s.status !== 'ok') return null; const rr = s.data.filter(r => r.taastuv != null); return rr[rr.length - 1] || null; };
+const rKaart = (f, txt) => el => { if (!valmis(el, 'liigid_tund')) return; const r = viimaneTegelik(); if (!r || r[f] == null) return tyhi(el, '—'); el.textContent = txt(r[f]); };
+dash.draw('r-now', rKaart('taastuv', v => nr(v, 0)));
+const mootAeg = r => r.kuupaev === tallinn().slice(0, 10) ? r.aeg.slice(11, 16) : `${r.aeg.slice(11, 16)} (${kuuP(r.kuupaev)})`;
+const tundeTagasi = aeg => (new Date(tallinn() + ':00Z') - new Date(aeg + ':00Z')) / 3600e3;
+dash.draw('r-now-t', el => { const r = viimaneTegelik(); el.textContent = r ? mootAeg(r) : '—'; });
+dash.draw('vananenud', el => {
+  const t = dash.data('tunnid'), m = viimaneTegelik(), k = tallinn(), teated = [];
+  if (t.status === 'ok' && t.data.length && !t.data.some(r => r.aeg === k)) teated.push('Praeguse tunni hinda andmetes ei ole, nii et allpool on viimane teadaolev tund. Andmed pole värsked: automaatne uuendus ei ole viimasel ajal õnnestunud.');
+  if (m && tundeTagasi(m.aeg) > 3) teated.push(`Viimane mõõdetud tootmistund on ${kuuP(m.kuupaev)} kell ${m.aeg.slice(11, 16)}, ehk ${Math.round(tundeTagasi(m.aeg))} tundi tagasi. Tootmisandmed pole värsked.`);
+  el.textContent = teated.join(' ');
+  el.className = teated.length ? 'hoiatus' : '';
+  el.hidden = !teated.length;
+});
+for (const [n, f] of [['r-tuul', 'tuul'], ['r-paike-t', 'paike'], ['r-bio', 'bio'], ['r-hudro', 'hudro']]) dash.draw(n, rKaart(f, v => nr(v, 1)));
+dash.draw('r-osa', rKaart('taastuv_osa', v => nr(v, 1) + ' %'));
+dash.draw('r-tarb', rKaart('tarbimine', v => nr(v, 0)));
+dash.draw('r-katab', rKaart('taastuv_katab', v => nr(v, 1) + ' %'));
+dash.draw('r-polev', rKaart('polevkivi', v => nr(v, 0)));
+dash.draw('r-polev-osa', rKaart('polevkivi_osa', v => nr(v, 1) + ' %'));
+const progPaev = () => { const p = dash.data('paevad_taastuv'); if (p.status !== 'ok' || !p.data.length) return null; const d = p.data.map(r => r.kuupaev).sort(); const n = tallinn().slice(0, 10); return p.data.find(r => r.kuupaev === (d.find(x => x > n) || d[d.length - 1])); };
+dash.draw('r-paev', el => { const r = progPaev(); el.textContent = r ? kuuP(r.kuupaev) : '—'; });
+dash.draw('r-prog', el => { if (!valmis(el, 'paevad_taastuv')) return; const r = progPaev(); if (!r) return tyhi(el, '—'); el.textContent = nr(r.taastuv_kesk, 0); });
+dash.draw('r-paike', el => { const r = progPaev(); el.textContent = r ? nr(r.paike_tipp, 0) : '—'; });
+
+dash.draw('taastuv', el => {
+  const s = dash.data('liigid_tund');
+  if (s.status === 'loading') { el.classList.add('dash-skeleton'); return; }
+  el.classList.remove('dash-skeleton');
+  if (s.status !== 'ok') return teade(el, 'Tootmisandmeid ei õnnestunud laadida.');
+  const n = tallinn().slice(0, 10), alates = s.data.some(r => r.kuupaev === n) ? n : (s.data[s.data.length - 1] || {}).kuupaev;
+  const rows = s.data.filter(r => r.kuupaev >= alates);
+  if (!rows.length) return teade(el, 'Andmeid veel ei ole.');
+  const c = colors(), W = el.clientWidth, H = 280, m = {t: 10, r: 10, b: 26, l: 44};
+  const tt = r => new Date(r.aeg + ':00Z');
+  const x = d3.scaleUtc(d3.extent(rows, tt), [m.l, W - m.r]);
+  const K = [['tuul', c.bors, 'Tuul'], ['paike', c.paike, 'Päike'], ['bio', c.muud, 'Biomass'], ['hudro', c.vork, 'Hüdro']];
+  const teg = rows.filter(r => r.taastuv != null);
+  const y = d3.scaleLinear([0, d3.max(rows, r => Math.max(r.taastuv ?? 0, r.tuul_p ?? 0, r.paike_p ?? 0))], [H - m.b, m.t]).nice();
+  el.replaceChildren();
+  const svg = d3.select(el).append('svg').attr('height', H).attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', 'Taastuvenergia tegelik tootmine allikate kaupa ning tuule- ja päikeseprognoos tundide kaupa, MW');
+  svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(W - m.l - m.r)).tickFormat(v => nr(v, 0))).call(g => { g.select('.domain').remove(); g.selectAll('line').style('stroke', 'var(--cds-chart-grid)'); });
+  svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(W < 520 ? 4 : 8).tickFormat(d3.utcFormat('%d.%m %H'))).call(g => g.select('.domain').style('stroke', 'var(--cds-chart-axis)'));
+  if (teg.length) for (const lay of d3.stack().keys(K.map(k => k[0])).value((d, k) => d[k] ?? 0)(teg)) svg.append('path').datum(lay).attr('d', d3.area().x(p => x(tt(p.data))).y0(p => y(p[0])).y1(p => y(p[1]))).style('fill', K.find(k => k[0] === lay.key)[1]).style('opacity', 0.85);
+  const lnp = f => d3.line().defined(r => r[f] != null).x(r => x(tt(r))).y(r => y(r[f]));
+  svg.append('path').datum(rows).attr('d', lnp('tuul_p')).style('fill', 'none').style('stroke', c.bors).style('stroke-width', 1.5).style('stroke-dasharray', '5 4');
+  svg.append('path').datum(rows).attr('d', lnp('paike_p')).style('fill', 'none').style('stroke', c.paike).style('stroke-width', 1.5).style('stroke-dasharray', '2 3');
+  const tip = d3.select(el).append('div').attr('class', 'tip').style('display', 'none');
+  svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', W - m.l - m.r).attr('height', H - m.t - m.b).style('fill', 'transparent')
+    .on('pointermove', ev => {
+      const [px] = d3.pointer(ev); const d = x.invert(px); const r = rows[Math.min(rows.length - 1, d3.bisector(tt).center(rows, d))];
+      tip.style('display', 'block').html(''); tip.append('b').text(`${kuuP(r.kuupaev)} kell ${r.aeg.slice(11, 16)}`);
+      const line = (l, v) => { const q = tip.append('div'); q.append('span').text(l); q.append('span').text(v); };
+      if (r.taastuv != null) { for (const [k, , l] of K) line(l, nr(r[k], 0) + ' MW'); line('Taastuv kokku', nr(r.taastuv, 0) + ' MW'); }
+      line('Tuul (prognoos)', nr(r.tuul_p, 0) + ' MW'); line('Päike (prognoos)', nr(r.paike_p, 0) + ' MW');
+      tip.style('left', Math.min(W - 190, Math.max(0, x(tt(r)) + 8)) + 'px').style('top', '8px');
+    })
+    .on('pointerleave', () => tip.style('display', 'none'));
+});
+
+dash.calc('allikad_osa', {
+  inputs: ['allikad'],
+  fn: (allikad) => allikad.map(r => {
+    const k = +r.kokku, p = v => k ? Math.round(+v / k * 1000) / 10 : null;
+    return {kuu: r.kuu, tuul_osa: p(r.tuul), paike_osa: p(r.paike), bio_osa: p(r.bio), hudro_osa: p(r.hudro), taastuv_osa: +r.kohalik_tootmine ? Math.round(k / +r.kohalik_tootmine * 1000) / 10 : null};
+  })
+});
+const KUUD = ['jaanuaris', 'veebruaris', 'märtsis', 'aprillis', 'mais', 'juunis', 'juulis', 'augustis', 'septembris', 'oktoobris', 'novembris', 'detsembris'];
+const viimaneKuu = () => { const a = dash.data('allikad_osa'); return a.status === 'ok' && a.data.length ? [...a.data].sort((x, y) => x.kuu < y.kuu ? -1 : 1).pop() : null; };
+dash.draw('a-kuu', el => { const r = viimaneKuu(); el.textContent = r ? `${KUUD[+r.kuu.slice(5, 7) - 1]} ${r.kuu.slice(0, 4)}` : '—'; });
+for (const [n, f] of [['a-tuul', 'tuul_osa'], ['a-paike', 'paike_osa'], ['a-bio', 'bio_osa'], ['a-hudro', 'hudro_osa'], ['a-osa', 'taastuv_osa']]) {
+  dash.draw(n, el => { if (!valmis(el, 'allikad_osa')) return; const r = viimaneKuu(); if (!r) return tyhi(el, '—'); el.textContent = nr(r[f], 1) + ' %'; });
+}
+dash.draw('allikad', el => {
+  const a = dash.data('allikad');
+  if (a.status === 'loading') { el.classList.add('dash-skeleton'); return; }
+  el.classList.remove('dash-skeleton');
+  if (a.status !== 'ok') return teade(el, 'Kuuandmeid ei õnnestunud laadida.');
+  const rows = [...a.data].sort((x, y) => x.kuu < y.kuu ? -1 : 1);
+  if (!rows.length) return teade(el, 'Andmeid veel ei ole.');
+  const c = colors(), W = el.clientWidth, H = 280, m = {t: 10, r: 8, b: 26, l: 40};
+  const keys = [['tuul', c.bors, 'Tuul'], ['paike', c.paike, 'Päike'], ['bio', c.muud, 'Biomass'], ['hudro', c.vork, 'Hüdro']];
+  const x = d3.scaleBand(rows.map(r => r.kuu), [m.l, W - m.r]).padding(0.2);
+  const y = d3.scaleLinear([0, d3.max(rows, r => +r.kokku)], [H - m.b, m.t]).nice();
+  el.replaceChildren();
+  const svg = d3.select(el).append('svg').attr('height', H).attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', 'Taastuvenergia tootmine allikate kaupa kuude lõikes, GWh');
+  svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(W - m.l - m.r)).tickFormat(v => nr(v, 0))).call(g => { g.select('.domain').remove(); g.selectAll('line').style('stroke', 'var(--cds-chart-grid)'); });
+  const step = W < 520 ? 2 : 1;
+  svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).tickValues(rows.filter((r, i) => i % step === 0).map(r => r.kuu)).tickFormat(k => `${+k.slice(5, 7)}/${k.slice(2, 4)}`)).call(g => { g.select('.domain').style('stroke', 'var(--cds-chart-axis)'); g.selectAll('line').remove(); });
+  for (const r of rows) { let acc = 0; for (const [k, col] of keys) { const v = +r[k] || 0; svg.append('rect').attr('x', x(r.kuu)).attr('width', x.bandwidth()).attr('y', y(acc + v)).attr('height', Math.max(0, y(acc) - y(acc + v))).style('fill', col); acc += v; } }
+  const tip = d3.select(el).append('div').attr('class', 'tip').style('display', 'none');
+  svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', W - m.l - m.r).attr('height', H - m.t - m.b).style('fill', 'transparent')
+    .on('pointermove', ev => {
+      const [px] = d3.pointer(ev); const r = rows[Math.max(0, Math.min(rows.length - 1, Math.floor((px - m.l) / x.step())))];
+      tip.style('display', 'block').html(''); tip.append('b').text(`${KUUD[+r.kuu.slice(5, 7) - 1]} ${r.kuu.slice(0, 4)}`);
+      const line = (l, v) => { const q = tip.append('div'); q.append('span').text(l); q.append('span').text(v); };
+      for (const [k, , l] of keys) line(l, nr(+r[k], 1) + ' GWh'); line('Kokku', nr(+r.kokku, 1) + ' GWh');
+      tip.style('left', Math.min(W - 190, Math.max(0, x(r.kuu) + x.bandwidth() + 6)) + 'px').style('top', '8px');
+    })
+    .on('pointerleave', () => tip.style('display', 'none'));
+});
+
+dash.calc('analuus', {
+  inputs: ['hind', 'tunnid', 'susteem_tund', 'liigid_tund'],
+  fn: (hind, tunnid, susteem_tund, liigid_tund) => {
+    const num = v => v === '' || v == null ? null : +v;
+    const L = new Map(liigid_tund.map(r => [r.aeg, r]));
+    const tp = a => { const l = L.get(a); return l && (l.tuul_p != null || l.paike_p != null) ? (l.tuul_p ?? 0) + (l.paike_p ?? 0) : null; };
+    const t = new Map(tunnid.map(r => [r.aeg, r])), s = new Map(susteem_tund.map(r => [r.aeg, r]));
+    const base = hind.filter(r => t.has(r.aeg)).map(r => ({r, tu: t.get(r.aeg), su: s.get(r.aeg) || {}}));
+    const eeKesk = d3.rollup(base, v => d3.mean(v, x => +x.r.bors_eur_mwh), x => x.tu.kuupaev);
+    const tKesk = d3.rollup(base.filter(x => tp(x.r.aeg) != null), v => d3.mean(v, x => tp(x.r.aeg)), x => x.tu.kuupaev);
+    return base.map(({r, tu, su}) => {
+      const ee = +r.bors_eur_mwh, fi = num(r.fi), lv = num(r.lv), lt = num(r.lt);
+      const sidestus = fi != null && Math.abs(ee - fi) <= 1 ? 'soome' : lv != null && Math.abs(ee - lv) <= 1 ? 'balti' : 'eraldi';
+      const toot = su.tootmine_prognoos, tarb = su.tarbimine_prognoos;
+      const puud = toot != null && tarb ? Math.round((tarb - toot) / tarb * 1000) / 10 : null;
+      const ek = eeKesk.get(tu.kuupaev), tk = tKesk.get(tu.kuupaev);
+      const bvp = ek ? Math.round((ee - ek) / ek * 1000) / 10 : null;
+      return {aeg: r.aeg, kuupaev: tu.kuupaev, ee, fi, lv, lt, vahe_fi: fi == null ? null : r2(ee - fi), sidestus, pusiv: r2(tu.vork + tu.muud),
+        tootmine: toot == null ? null : Math.round(toot), tarbimine: tarb == null ? null : Math.round(tarb), puudujaak: puud, puudujaak_abs: puud == null ? null : Math.abs(puud),
+        taastuv: tp(r.aeg) == null ? null : Math.round(tp(r.aeg)), taastuv_vs_paev: tk && tp(r.aeg) != null ? Math.round(tp(r.aeg) / tk * 1000) / 10 : null,
+        bors_vs_paev: bvp, bors_vs_paev_abs: bvp == null ? null : Math.abs(bvp), bors_suund: bvp == null ? null : bvp >= 0 ? 'kõrgem' : 'madalam'};
+    });
+  }
+});
+const anRida = () => { const a = dash.data('analuus'), p = praeguRida(); if (a.status !== 'ok' || !p) return null; return a.data.find(r => r.aeg === p.aeg) || null; };
+const anMark = (el, f, txt) => { const r = anRida(); if (!valmis(el, 'analuus')) return; if (!r || r[f] == null) return tyhi(el, '—'); el.textContent = txt(r[f], r); };
+dash.draw('an-tund', el => { const r = praeguRida(); el.textContent = r ? r.aeg.slice(11, 16) : '—'; });
+dash.draw('an-osa', el => { if (!valmis(el, 'tunnid')) return; const r = praeguRida(); if (!r) return tyhi(el, '—'); el.textContent = nr(r.bors_osa, 1) + ' %'; });
+dash.draw('an-tase', el => { const r = praeguRida(); el.textContent = r ? r.tase : '—'; });
+dash.draw('an-pusiv', el => anMark(el, 'pusiv', v => nr(v)));
+dash.draw('an-var', el => { const r = anRida(); const v = r ? r.sidestus : 'balti'; for (const x of document.querySelectorAll('[data-var]')) x.hidden = x.dataset.var !== v; });
+for (const i of ['1', '2', '3']) dash.draw('an-ee-' + i, el => anMark(el, 'ee', v => nr(v)));
+dash.draw('an-vfi-1', el => anMark(el, 'vahe_fi', v => nr(v)));
+dash.draw('an-fi-3', el => anMark(el, 'fi', v => nr(v)));
+for (const n of ['an-lv-2', 'an-lv-3']) dash.draw(n, el => anMark(el, 'lv', v => nr(v)));
+dash.draw('an-toot', el => anMark(el, 'tootmine', v => nr(v, 0)));
+dash.draw('an-tarb', el => anMark(el, 'tarbimine', v => nr(v, 0)));
+dash.draw('an-bvar', el => { const r = anRida(); const v = r && r.puudujaak != null && r.puudujaak < 0 ? 'yle' : 'puudu'; for (const x of document.querySelectorAll('[data-bvar]')) x.hidden = x.dataset.bvar !== v; });
+for (const n of ['an-puud-1', 'an-puud-2']) dash.draw(n, el => anMark(el, 'puudujaak_abs', v => nr(v, 1) + ' %'));
+dash.draw('an-pt', el => { const r = viimaneTegelik(); el.textContent = r ? mootAeg(r) : '—'; });
+dash.draw('an-gaas', rKaart('gaas', v => nr(v, 1)));
+dash.draw('an-tariif', el => { const r = praeguRida(); el.textContent = r ? (r.tariif === 'päev' ? 'päeva' : 'öö') : '—'; });
+dash.draw('an-vork', el => { if (!valmis(el, 'tunnid')) return; const r = praeguRida(); if (!r) return tyhi(el, '—'); el.textContent = nr(r.vork); });
+dash.draw('an-muud', el => { if (!valmis(el, 'tunnid')) return; const r = praeguRida(); if (!r) return tyhi(el, '—'); el.textContent = nr(r.muud); });
+dash.draw('an-pmw', rKaart('polevkivi', v => nr(v, 0)));
+dash.draw('an-posa', rKaart('polevkivi_osa', v => nr(v, 1) + ' %'));
+dash.draw('an-tsuund', el => { const r = anRida(); el.textContent = r && r.taastuv_vs_paev != null ? (r.taastuv_vs_paev < 100 ? 'vähem' : 'rohkem') : '—'; });
+dash.draw('an-tmw', el => anMark(el, 'taastuv', v => nr(v, 0)));
+dash.draw('an-tpaev', el => anMark(el, 'taastuv_vs_paev', v => nr(v, 1) + ' %'));
+dash.draw('an-bpaev', el => anMark(el, 'bors_vs_paev_abs', (v, r) => nr(v, 1) + ' % ' + r.bors_suund));
+
+dash.calc('ulek', {
+  inputs: ['ulekanded'],
+  fn: (ulekanded) => ulekanded.map(r => {
+    const v = x => x === '' || x == null ? null : +x;
+    const fi = v(r.fi_ee), fm = v(r.fi_ee_max), lv = v(r.lv_ee), se = v(r.se4_lt);
+    return {aeg: r.aeg,
+      fi_abs: fi == null ? null : Math.abs(fi), fi_suund: fi == null ? null : fi >= 0 ? 'Soomest Eestisse' : 'Eestist Soome', fi_max_abs: fm == null ? null : Math.abs(fm),
+      lv_abs: lv == null ? null : Math.abs(lv), lv_suund: lv == null ? null : lv >= 0 ? 'Lätist Eestisse' : 'Eestist Lätti',
+      se_abs: se == null ? null : Math.abs(se), se_suund: se == null ? null : se >= 0 ? 'Rootsist Leetu' : 'Leedust Rootsi'};
+  })
+});
+const ulRida = () => { const u = dash.data('ulek'), p = praeguRida(); if (u.status !== 'ok' || !p) return null; return u.data.find(r => r.aeg === p.aeg) || null; };
+const ulMark = (f, d = 0) => el => { const r = ulRida(); el.textContent = r && r[f] != null ? nr(r[f], d) : '—'; };
+const ulSona = f => el => { const r = ulRida(); el.textContent = r && r[f] ? r[f] : '—'; };
+dash.draw('an-fis', ulSona('fi_suund')); dash.draw('an-fiv', ulMark('fi_abs')); dash.draw('an-fim', ulMark('fi_max_abs'));
+dash.draw('an-lvs', ulSona('lv_suund')); dash.draw('an-lvv', ulMark('lv_abs'));
+dash.draw('an-ses', ulSona('se_suund')); dash.draw('an-sev', ulMark('se_abs'));
+
+const jooned = (el, src, ser, unit, d, label) => {
+  const h = dash.data(src);
+  if (h.status === 'loading') { el.classList.add('dash-skeleton'); return; }
+  el.classList.remove('dash-skeleton');
+  if (h.status !== 'ok') return teade(el, 'Andmeid ei õnnestunud laadida.');
+  const day = valitudPaev(), rows = h.data.filter(r => r.aeg.slice(0, 10) === day);
+  if (!rows.length) return teade(el, 'Selle päeva andmeid veel ei ole.');
+  const W = el.clientWidth, H = 240, m = {t: 10, r: 10, b: 26, l: 48};
+  const v = (r, k) => r[k] === '' || r[k] == null ? null : +r[k];
+  const x = d3.scalePoint(rows.map(r => r.aeg), [m.l, W - m.r]);
+  const all = rows.flatMap(r => ser.map(([k]) => v(r, k))).filter(z => z != null).concat([0]);
+  const y = d3.scaleLinear(d3.extent(all), [H - m.b, m.t]).nice();
+  el.replaceChildren();
+  const svg = d3.select(el).append('svg').attr('height', H).attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', label);
+  svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(W - m.l - m.r)).tickFormat(z => nr(z, 0))).call(g => { g.select('.domain').remove(); g.selectAll('line').style('stroke', 'var(--cds-chart-grid)'); });
+  const step = W < 520 ? 4 : 2;
+  svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).tickValues(rows.filter((r, i) => i % step === 0).map(r => r.aeg)).tickFormat(a => a.slice(11, 13))).call(g => { g.select('.domain').remove(); g.selectAll('line').remove(); });
+  svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(0)).attr('y2', y(0)).style('stroke', 'var(--cds-chart-axis)');
+  const now = praeguRida();
+  if (now && x(now.aeg) != null) svg.append('line').attr('x1', x(now.aeg)).attr('x2', x(now.aeg)).attr('y1', m.t).attr('y2', H - m.b).style('stroke', 'var(--cds-chart-reference)').style('stroke-dasharray', '3 3');
+  for (const [k, , col, w] of [...ser].reverse()) svg.append('path').datum(rows).attr('d', d3.line().defined(r => v(r, k) != null).x(r => x(r.aeg)).y(r => y(v(r, k)))).style('fill', 'none').style('stroke', col).style('stroke-width', w);
+  const tip = d3.select(el).append('div').attr('class', 'tip').style('display', 'none');
+  svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', W - m.l - m.r).attr('height', H - m.t - m.b).style('fill', 'transparent')
+    .on('pointermove', ev => {
+      const [px] = d3.pointer(ev); const i = Math.max(0, Math.min(rows.length - 1, Math.round((px - m.l) / x.step()))); const r = rows[i];
+      tip.style('display', 'block').html(''); tip.append('b').text(`Kell ${r.aeg.slice(11, 16)}`);
+      for (const [k, l] of ser) { const q = tip.append('div'); q.append('span').text(l); q.append('span').text(v(r, k) == null ? '—' : nr(v(r, k), d) + ' ' + unit); }
+      if (src === 'ulekanded') { const q = tip.append('div'); q.append('span').text('Soome → Eesti, suurim 15 min'); q.append('span').text(v(r, 'fi_ee_max') == null ? '—' : nr(v(r, 'fi_ee_max'), 0) + ' MW'); }
+      tip.style('left', Math.min(W - 230, Math.max(0, x(r.aeg) + 8)) + 'px').style('top', '8px');
+    })
+    .on('pointerleave', () => tip.style('display', 'none'));
+};
+dash.draw('naabrid', el => { const c = colors(); jooned(el, 'hind', [['bors_eur_mwh', 'Eesti', c.bors, 2.5], ['fi', 'Soome', c.vork, 1.5], ['lv', 'Läti', c.muud, 1.5], ['lt', 'Leedu', c.km, 1.5]], '€/MWh', 2, 'Eesti, Soome, Läti ja Leedu börsihind tundide kaupa, €/MWh'); });
+dash.draw('ulekanne', el => { const c = colors(); jooned(el, 'ulekanded', [['fi_ee', 'Soome → Eesti', c.bors, 2.5], ['lv_ee', 'Läti → Eesti', c.muud, 1.5], ['se4_lt', 'Rootsi → Leedu', c.km, 1.5]], 'MW', 0, 'Plaanitud ülekanded Soome–Eesti, Läti–Eesti ja Rootsi–Leedu ühendustel tundide kaupa, MW'); });
+
+// Iga tunni alguses joonistatakse kõik uuesti, et "praegu" vastaks kellale.
+let praeguTund = tallinn();
+setInterval(() => {
+  const k = tallinn();
+  if (k === praeguTund) return;
+  praeguTund = k;
+  for (const id of ['hind', 'susteem', 'tootmisliigid', 'ulekanded']) dash.refresh(id);
+}, 20000);
+
+window.__ehStart();
+}
+</script>
+</body>
+</html>
