@@ -176,7 +176,7 @@ a{color:inherit}
 
   <details class="panel" id="andmed">
     <summary>Andmed ja allikad</summary>
-    <p class="muted">Andmed tõmbab iga tund GitHub Actions ja salvestab repo <a href="https://github.com/optisoft-ee/elektrihind" rel="noopener">optisoft-ee/elektrihind</a> kausta <code>data/</code>. Allikad: <a href="https://dashboard.elering.ee" rel="noopener">Elering</a> (börsihinnad, tootmine ja tarbimine, kuubilanss) ja <a href="https://transparency.entsoe.eu" rel="noopener">ENTSO-E Transparency Platform</a> (tootmine liikide kaupa, tuule- ja päikeseprognoos, plaanitud ülekanded). Iga faili saab alla laadida CSV-na:</p>
+    <p class="muted">Lehe avamisel loetakse värsked andmed Eleringist ja ENTSO-E-st vaheserveri kaudu (vahemälus kuni 15 minutit, ülekanded 30). Varukoopiana tõmbab andmed iga tund ka GitHub Actions ja salvestab repo <a href="https://github.com/optisoft-ee/elektrihind" rel="noopener">optisoft-ee/elektrihind</a> kausta <code>data/</code>. Allikad: <a href="https://dashboard.elering.ee" rel="noopener">Elering</a> (börsihinnad, tootmine ja tarbimine, kuubilanss) ja <a href="https://transparency.entsoe.eu" rel="noopener">ENTSO-E Transparency Platform</a> (tootmine liikide kaupa, tuule- ja päikeseprognoos, plaanitud ülekanded). Iga faili saab alla laadida CSV-na:</p>
     <ul class="allikad-list" data-draw="allikad-list"></ul>
   </details>
 </div>
@@ -189,6 +189,9 @@ a{color:inherit}
 const FILES = {hind: 'hind.csv', susteem: 'susteem.csv', tootmisliigid: 'tootmisliigid.csv', ulekanded: 'ulekanded.csv', allikad: 'allikad.csv', tasud: 'tasud.csv', puhad: 'puhad.csv'};
 const store = {}, calcs = {}, draws = new Map(), onDataFns = [];
 let cache = {}, meta = null;
+const LIVE_API = 'https://elektrihind-api.optisoft.workers.dev/';
+const LIVE = new Set(['hind', 'susteem', 'tootmisliigid', 'ulekanded']);
+const liveMeta = {};
 const dash = window.dash = {
   colors: ['#2f6fde', '#8b5cf6', '#e39b2e', '#d6457a', '#e8c547'],
   data(id) {
@@ -203,7 +206,12 @@ const dash = window.dash = {
   },
   onData(fn) { onDataFns.push(fn); },
   refresh(id) { if (FILES[id]) load(id).then(renderAll); },
-  meta: () => meta
+  meta: () => {
+    if (!Object.keys(liveMeta).length) return meta;
+    const allikad = {...((meta && meta.allikad) || {}), ...liveMeta};
+    const ajad = Object.values(allikad).map(a => a && a.uuendatud).filter(Boolean).sort();
+    return {...(meta || {}), allikad, kaivitatud: ajad[ajad.length - 1] || (meta && meta.kaivitatud)};
+  }
 };
 function calcValue(id) {
   if (cache[id]) return cache[id];
@@ -222,6 +230,18 @@ function renderAll() {
 }
 async function load(id) {
   if (!store[id]) store[id] = {status: 'loading', data: []};
+  if (LIVE.has(id) && LIVE_API) {
+    try {
+      const r = await fetch(LIVE_API + FILES[id], {cache: 'no-store', signal: AbortSignal.timeout(12000)});
+      if (!r.ok) throw new Error(r.status);
+      const rows = d3.csvParse(await r.text());
+      if (!rows.length) throw new Error('tühi');
+      store[id] = {status: 'ok', data: rows, columns: rows.columns};
+      const at = r.headers.get('X-Uuendatud');
+      liveMeta[id] = {uuendatud: at || new Date().toISOString(), viga: r.headers.get('X-Viga') ? decodeURIComponent(r.headers.get('X-Viga')) : null};
+      return;
+    } catch (e) { console.warn('Worker ei vastanud, loen repo faili:', id, e); delete liveMeta[id]; }
+  }
   try {
     const r = await fetch('data/' + FILES[id] + '?t=' + Date.now(), {cache: 'no-store'});
     if (!r.ok) throw new Error(r.status);
@@ -237,7 +257,7 @@ window.__ehStart = async () => {
   renderAll();
   let w = innerWidth, t;
   addEventListener('resize', () => { if (innerWidth === w) return; w = innerWidth; clearTimeout(t); t = setTimeout(renderAll, 150); });
-  setInterval(async () => { await Promise.all(['hind', 'susteem', 'tootmisliigid', 'ulekanded'].map(load).concat([loadMeta()])); renderAll(); }, 10 * 60 * 1000);
+  setInterval(async () => { await Promise.all(['hind', 'susteem', 'tootmisliigid', 'ulekanded'].map(load).concat([loadMeta()])); renderAll(); }, 5 * 60 * 1000);
 };
 }
 </script>

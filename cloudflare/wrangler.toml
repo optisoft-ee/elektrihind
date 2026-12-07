@@ -1,0 +1,18 @@
+name = "elektrihind-api"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+
+# Vahemälu ja viimane õnnestunud tulemus (luuakse käsuga, vt README).
+[[kv_namespaces]]
+binding = "CACHE"
+id = "bd67aca8faf443e996b8dc494fc0356b"
+
+[vars]
+# Lehed, mis tohivad andmeid lugeda. "*" lubab kõik.
+ALLOWED_ORIGINS = "https://laht.net,https://optisoft-ee.github.io"
+# Valikuline GitHubi töövoo käivitamine (vajab ka saladust GITHUB_TOKEN).
+GITHUB_REPO = "optisoft-ee/elektrihind"
+
+# Iga tund :07 – soojendab vahemälu ja käivitab GitHubi töövoo.
+[triggers]
+crons = ["7 * * * *"]
