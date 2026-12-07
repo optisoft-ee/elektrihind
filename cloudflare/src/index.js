@@ -251,30 +251,48 @@ async function writeCache(env, id, entry) {
   if (env.CACHE) await env.CACHE.put('ds:' + id, JSON.stringify(entry), { expirationTtl: STALE_MAX_H * 3600 });
 }
 
-const inflight = new Map();
+// Cloudflare ei luba ühe päringu lubadust (promise) teises päringus oodata, seega
+// päringute vahel jagatakse ainult ajatemplit: kui sama isolaat juba uuendab, ei
+// alustata teist uuendust, vaid antakse vana koopia.
+const refreshing = new Map(); // id -> algusaeg (ms)
 
-async function dataset(env, ctx, id) {
+async function refresh(env, id, prev) {
+  refreshing.set(id, Date.now());
+  try {
+    const csv = await JOBS[id](env, aken(new Date()));
+    const entry = { at: Date.now(), csv, error: null };
+    await writeCache(env, id, entry);
+    return entry;
+  } catch (e) {
+    const error = String((e && e.message) || e);
+    if (prev) await writeCache(env, id, { ...prev, error }).catch(() => {});
+    throw new Error(error);
+  } finally {
+    refreshing.delete(id);
+  }
+}
+
+async function dataset(env, ctx, id, { wait = false } = {}) {
   const now = Date.now();
   const cached = await readCache(env, id);
+  const usable = cached && now - cached.at < STALE_MAX_H * 3600e3;
   if (cached && now - cached.at < TTL_MIN[id] * 60e3) return { ...cached, cache: 'HIT' };
 
-  if (!inflight.has(id)) {
-    const p = (async () => {
-      try {
-        const csv = await JOBS[id](env, aken(new Date()));
-        const entry = { at: Date.now(), csv, error: null };
-        await writeCache(env, id, entry);
-        return entry;
-      } finally {
-        inflight.delete(id);
-      }
-    })();
-    inflight.set(id, p);
+  // Vana koopia olemas: anna see kohe ja uuenda taustal (päring ei pea ootama).
+  if (usable && !wait) {
+    const busy = refreshing.has(id) && now - refreshing.get(id) < 90e3;
+    if (!busy) ctx.waitUntil(refresh(env, id, cached).catch(() => {}));
+    return { ...cached, cache: 'STALE' };
   }
+
+  // Koopiat pole: oota uuendust. waitUntil laseb sel lõpuni joosta ja vahemällu
+  // kirjutada ka siis, kui brauser vahepeal ootamise lõpetab.
+  const p = refresh(env, id, usable ? cached : null);
+  ctx.waitUntil(p.catch(() => {}));
   try {
-    return { ...(await inflight.get(id)), cache: 'MISS' };
+    return { ...(await p), cache: 'MISS' };
   } catch (e) {
-    if (cached && now - cached.at < STALE_MAX_H * 3600e3) return { ...cached, cache: 'STALE', error: String(e.message || e) };
+    if (usable) return { ...cached, cache: 'STALE', error: e.message };
     throw e;
   }
 }
@@ -335,7 +353,7 @@ export default {
   // (fine-grained, ainult repo optisoft-ee/elektrihind, Actions: Read and write).
   // Lisaks soojendab see vahemälu, et esimene külastaja ei peaks ootama.
   async scheduled(event, env, ctx) {
-    ctx.waitUntil(Promise.allSettled(Object.keys(JOBS).map((id) => dataset(env, ctx, id))));
+    ctx.waitUntil(Promise.allSettled(Object.keys(JOBS).map((id) => dataset(env, ctx, id, { wait: true }))));
     if (env.GITHUB_TOKEN && env.GITHUB_REPO) {
       ctx.waitUntil(
         fetch(`https://api.github.com/repos/${env.GITHUB_REPO}/actions/workflows/uuenda.yml/dispatches`, {
