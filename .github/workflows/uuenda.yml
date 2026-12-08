@@ -37,8 +37,12 @@ jobs:
             echo "Muudatusi pole"
           else
             git commit -m "Andmed $(date -u +%Y-%m-%dT%H:%MZ)"
+            # Andmefailid kirjutatakse igal korral tervikuna üle, seega konflikti korral jääb värskeim (selle käivituse) versioon.
             for i in 1 2 3; do
-              git pull --rebase -q origin main && git push && break
+              if git pull --rebase -X theirs -q origin main && git push; then exit 0; fi
+              git rebase --abort 2>/dev/null || true
               sleep 5
             done
+            echo "Andmeid ei õnnestunud salvestada" >&2
+            exit 1
           fi
