@@ -72,7 +72,28 @@ def write_csv(name, header, rows):
 
 # ---------- Elering ----------
 
+def entsoe_se4_hind(start, end):
+    """Rootsi SE4 päev-ette hind (A44), tunni keskmine, €/MWh. Kui on mitu resolutsiooni, kasutatakse kõige peenemat."""
+    fmt = lambda d: d.astimezone(timezone.utc).strftime("%Y%m%d%H%M")  # noqa: E731
+    xml = entsoe({"documentType": "A44", "in_Domain": Z["SE4"], "out_Domain": Z["SE4"],
+                  "periodStart": fmt(start), "periodEnd": fmt(end)})
+    by_step = defaultdict(dict)
+    for _, t, v, step in periods(xml, value="price.amount"):
+        by_step[step][t] = v
+    if not by_step:
+        raise RuntimeError("ENTSO-E ei andnud SE4 hindu")
+    h = defaultdict(list)
+    for t, v in by_step[min(by_step)].items():
+        h[hour_key(t)].append(v)
+    return {k: r2(sum(a) / len(a)) for k, a in h.items()}
+
+
 def elering_hind(start, end):
+    try:
+        se4 = entsoe_se4_hind(start, end)
+    except Exception as e:  # noqa: BLE001
+        print(f"HOIATUS se4 hind: {e}", file=sys.stderr)
+        se4 = {}
     d = json.loads(get(f"{ELERING}/nps/price?start={iso(start)}&end={iso(end)}"))["data"]
     acc = {c: defaultdict(list) for c in ("ee", "fi", "lv", "lt")}
     for c in acc:
@@ -81,10 +102,10 @@ def elering_hind(start, end):
     rows = []
     for k in sorted(acc["ee"]):
         mean = lambda c: r2(sum(acc[c][k]) / len(acc[c][k])) if acc[c].get(k) else None  # noqa: E731
-        rows.append([k, mean("ee"), mean("fi"), mean("lv"), mean("lt")])
+        rows.append([k, mean("ee"), mean("fi"), mean("lv"), mean("lt"), se4.get(k)])
     if not rows:
         raise RuntimeError("Elering ei andnud hindu")
-    write_csv("hind.csv", ["aeg", "bors_eur_mwh", "fi", "lv", "lt"], rows)
+    write_csv("hind.csv", ["aeg", "bors_eur_mwh", "fi", "lv", "lt", "se4"], rows)
     return rows
 
 
@@ -140,7 +161,7 @@ def entsoe(params):
     return get(f"{ENTSOE}?{q}")
 
 
-def periods(xml, skip_out=False):
+def periods(xml, skip_out=False, value="quantity"):
     """Annab (psrType, aeg, väärtus, samm_minutites) iga punkti kohta. A03 kõver täidetakse eelmise väärtusega."""
     root = ET.fromstring(xml)
     ns = root.tag.split("}")[0] + "}" if root.tag.startswith("{") else ""
@@ -156,7 +177,7 @@ def periods(xml, skip_out=False):
             res = p.find(f"{ns}resolution").text
             step = {"PT15M": 15, "PT30M": 30, "PT60M": 60}.get(res, 60)
             n = round((en - st).total_seconds() / 60 / step)
-            pts = {int(x.find(f"{ns}position").text): float(x.find(f"{ns}quantity").text) for x in p.iter(f"{ns}Point")}
+            pts = {int(x.find(f"{ns}position").text): float(x.find(f"{ns}{value}").text) for x in p.iter(f"{ns}Point")}
             last = None
             for i in range(1, n + 1):
                 if i in pts:
@@ -193,19 +214,27 @@ def entsoe_ulekanded(start, end):
     def sched(frm, to):
         xml = entsoe({"documentType": "A09", "contract_MarketAgreement.Type": "A01", "in_Domain": Z[to],
                       "out_Domain": Z[frm], "periodStart": fmt(start), "periodEnd": fmt(end)})
+        # Väärtused 15-minutilisele ruudustikule, et eri resolutsiooniga suunad joonduksid.
         m = defaultdict(float)
-        for _, t, v, _ in periods(xml):
-            m[t] += v
+        for _, t, v, step in periods(xml):
+            for j in range(0, step, 15):
+                m[t + timedelta(minutes=j)] += v
         return m
 
     def net(a, b):
         return {k: a.get(k, 0) - b.get(k, 0) for k in set(a) | set(b)}
 
-    series = {
-        "fi_ee": net(sched("FI", "EE"), sched("EE", "FI")),
-        "lv_ee": net(sched("LV", "EE"), sched("EE", "LV")),
-        "se4_lt": net(sched("SE4", "LT"), sched("LT", "SE4")),
-    }
+    links = {"fi_ee": ("FI", "EE"), "lv_ee": ("LV", "EE"), "se4_lt": ("SE4", "LT"), "lv_lt": ("LV", "LT")}
+    series, errors = {}, []
+    for name, (a, b) in links.items():
+        try:
+            series[name] = net(sched(a, b), sched(b, a))
+        except Exception as e:  # noqa: BLE001
+            errors.append(f"{name}: {e}")
+            print(f"HOIATUS {name}: {e}", file=sys.stderr)
+        time.sleep(0.5)  # ENTSO-E on aeglane, ära küsi liiga tihedalt
+    if not series:
+        raise RuntimeError("; ".join(errors) or "ENTSO-E ei andnud ülekandeid")
     h = defaultdict(lambda: defaultdict(list))
     for name, m in series.items():
         for t, v in m.items():
@@ -214,10 +243,10 @@ def entsoe_ulekanded(start, end):
     for k in sorted(h):
         o = h[k]
         avg = lambda n: round(sum(o[n]) / len(o[n])) if o.get(n) else None  # noqa: E731
-        rows.append([k, avg("fi_ee"), round(max(o["fi_ee"])) if o.get("fi_ee") else None, avg("lv_ee"), avg("se4_lt")])
+        rows.append([k, avg("fi_ee"), round(max(o["fi_ee"])) if o.get("fi_ee") else None, avg("lv_ee"), avg("se4_lt"), avg("lv_lt")])
     if not rows:
         raise RuntimeError("ENTSO-E ei andnud ülekandeid")
-    write_csv("ulekanded.csv", ["aeg", "fi_ee", "fi_ee_max", "lv_ee", "se4_lt"], rows)
+    write_csv("ulekanded.csv", ["aeg", "fi_ee", "fi_ee_max", "lv_ee", "se4_lt", "lv_lt"], rows)
 
 
 def main():

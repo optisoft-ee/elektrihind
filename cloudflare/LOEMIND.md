@@ -11,7 +11,17 @@ Worker tõmbab need Eleringist ja ENTSO-E-st, hoiab vahemälus ja lisab CORS-pä
 | `/ulekanded.csv` | ENTSO-E, plaanitud ülekanded | 30 min |
 | `/meta.json` | millal iga andmestik viimati tõmmati | – |
 
-CSV-de veerud on samad mis repo `data/` kaustas. Kui allikas ei vasta, annab Worker
+CSV-de veerud on samad mis repo `data/` kaustas:
+
+| Fail | Veerud |
+|---|---|
+| `hind.csv` | `aeg,bors_eur_mwh,fi,lv,lt,se4` |
+| `ulekanded.csv` | `aeg,fi_ee,fi_ee_max,lv_ee,se4_lt,lv_lt` |
+
+- `se4` on Rootsi SE4 päev-ette hind ENTSO-E-st (A44), tunni keskmine, €/MWh. Teised hinnad tulevad Eleringist.
+- `lv_lt` on Läti–Leedu päev-ette plaanitud ülekanne (A09) netona, tunni keskmine MW. Positiivne tähendab voolu Lätist Leetu.
+- Kui mõni ENTSO-E päring ei vasta, jääb ainult selle veerg tühjaks ja ülejäänud read kirjutatakse ikka.
+  Worker saadab ENTSO-E-le korraga kõige rohkem kaks päringut. Kui allikas ei vasta, annab Worker
 viimase õnnestunud koopia (kuni 48 h vana) ja märgib vea päisesse `X-Viga`.
 Kui Worker ise ei vasta, loeb leht repo `data/*.csv` faile.
 

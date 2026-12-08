@@ -74,10 +74,41 @@ async function get(url, tries = 3) {
   throw new Error(`${url.split('?')[0]}: ${last && last.message}`);
 }
 
+// Käivitab ülesanded nii, et korraga on pooleli kõige rohkem `n` (ENTSO-E on aeglane).
+async function piiratud(tasks, n = 2) {
+  const out = new Array(tasks.length);
+  let i = 0;
+  const worker = async () => { while (i < tasks.length) { const j = i++; out[j] = await tasks[j](); } };
+  await Promise.all(Array.from({ length: Math.min(n, tasks.length) }, worker));
+  return out;
+}
+
 // ---------- Elering ----------
 
-async function eleringHind({ start, end }) {
-  const d = JSON.parse(await get(`${ELERING}/nps/price?start=${isoMs(start)}&end=${isoMs(end)}`)).data || {};
+// Rootsi SE4 päev-ette hind (A44), tunni keskmine, €/MWh. Mitme resolutsiooni korral kõige peenem.
+async function entsoeSe4Hind(env, { start, end }) {
+  const xml = await entsoe(env, { documentType: 'A44', in_Domain: Z.SE4, out_Domain: Z.SE4, periodStart: entsoeTime(start), periodEnd: entsoeTime(end) });
+  const byStep = new Map();
+  for (const { t, v, step } of periods(xml, false, 'price.amount')) {
+    const m = byStep.get(step) || new Map();
+    m.set(t.getTime(), v);
+    byStep.set(step, m);
+  }
+  if (!byStep.size) throw new Error('ENTSO-E ei andnud SE4 hindu');
+  const h = new Map();
+  for (const [t, v] of byStep.get(Math.min(...byStep.keys()))) {
+    const k = hourKey(new Date(t));
+    (h.get(k) || h.set(k, []).get(k)).push(v);
+  }
+  return new Map([...h].map(([k, a]) => [k, r2(a.reduce((x, y) => x + y, 0) / a.length)]));
+}
+
+async function eleringHind(env, { start, end }) {
+  const [txt, se4] = await Promise.all([
+    get(`${ELERING}/nps/price?start=${isoMs(start)}&end=${isoMs(end)}`),
+    entsoeSe4Hind(env, { start, end }).catch((e) => { console.log('se4 hind:', e.message); return new Map(); }),
+  ]);
+  const d = JSON.parse(txt).data || {};
   const acc = {};
   for (const c of ['ee', 'fi', 'lv', 'lt']) {
     acc[c] = new Map();
@@ -89,9 +120,9 @@ async function eleringHind({ start, end }) {
     }
   }
   const mean = (c, k) => { const a = acc[c].get(k); return a && a.length ? r2(a.reduce((x, y) => x + y, 0) / a.length) : null; };
-  const rows = [...acc.ee.keys()].sort().map((k) => [k, mean('ee', k), mean('fi', k), mean('lv', k), mean('lt', k)]);
+  const rows = [...acc.ee.keys()].sort().map((k) => [k, mean('ee', k), mean('fi', k), mean('lv', k), mean('lt', k), se4.has(k) ? se4.get(k) : null]);
   if (!rows.length) throw new Error('Elering ei andnud hindu');
-  return toCsv(['aeg', 'bors_eur_mwh', 'fi', 'lv', 'lt'], rows);
+  return toCsv(['aeg', 'bors_eur_mwh', 'fi', 'lv', 'lt', 'se4'], rows);
 }
 
 async function eleringSusteem({ start, end }) {
@@ -143,7 +174,7 @@ const tag = (xml, name) => {
 const blocks = (xml, name) => xml.match(new RegExp(`<(?:\\w+:)?${name}[\\s>][\\s\\S]*?</(?:\\w+:)?${name}>`, 'g')) || [];
 
 // Annab {psr, t, v, step} iga punkti kohta. A03 kõver täidetakse eelmise väärtusega.
-function* periods(xml, skipOut = false) {
+function* periods(xml, skipOut = false, value = 'quantity') {
   for (const ts of blocks(xml, 'TimeSeries')) {
     if (skipOut && /outBiddingZone_Domain\.mRID/.test(ts)) continue;
     const psr = tag(ts, 'psrType');
@@ -152,7 +183,7 @@ function* periods(xml, skipOut = false) {
       const en = new Date(tag(p, 'end'));
       const step = { PT15M: 15, PT30M: 30, PT60M: 60 }[tag(p, 'resolution')] || 60;
       const n = Math.round((en - st) / 60000 / step);
-      const pts = new Map(blocks(p, 'Point').map((x) => [+tag(x, 'position'), +tag(x, 'quantity')]));
+      const pts = new Map(blocks(p, 'Point').map((x) => [+tag(x, 'position'), +tag(x, value)]));
       let last = null;
       for (let i = 1; i <= n; i++) {
         if (pts.has(i)) last = pts.get(i);
@@ -194,8 +225,11 @@ async function entsoeUlekanded(env, { start, end }) {
       documentType: 'A09', 'contract_MarketAgreement.Type': 'A01', in_Domain: Z[to], out_Domain: Z[frm],
       periodStart: entsoeTime(start), periodEnd: entsoeTime(end),
     });
+    // Väärtused 15-minutilisele ruudustikule, et eri resolutsiooniga suunad joonduksid.
     const m = new Map();
-    for (const { t, v } of periods(xml)) m.set(t.getTime(), (m.get(t.getTime()) || 0) + v);
+    for (const { t, v, step } of periods(xml)) {
+      for (let j = 0; j < step; j += 15) { const k = t.getTime() + j * 60000; m.set(k, (m.get(k) || 0) + v); }
+    }
     return m;
   };
   const net = (a, b) => {
@@ -203,9 +237,13 @@ async function entsoeUlekanded(env, { start, end }) {
     for (const k of new Set([...a.keys(), ...b.keys()])) m.set(k, (a.get(k) || 0) - (b.get(k) || 0));
     return m;
   };
-  const pairs = [['FI', 'EE'], ['EE', 'FI'], ['LV', 'EE'], ['EE', 'LV'], ['SE4', 'LT'], ['LT', 'SE4']];
-  const r = await Promise.all(pairs.map(([a, b]) => sched(a, b)));
-  const series = { fi_ee: net(r[0], r[1]), lv_ee: net(r[2], r[3]), se4_lt: net(r[4], r[5]) };
+  const LINKS = { fi_ee: ['FI', 'EE'], lv_ee: ['LV', 'EE'], se4_lt: ['SE4', 'LT'], lv_lt: ['LV', 'LT'] };
+  // Iga ühendus eraldi: kui üks ei vasta, jääb ainult selle veerg tühjaks.
+  const res = await piiratud(Object.entries(LINKS).map(([name, [a, b]]) => async () => {
+    try { return [name, net(await sched(a, b), await sched(b, a))]; } catch (e) { return [name, null, e.message]; }
+  }), 2);
+  const series = Object.fromEntries(res.filter((x) => x[1]).map((x) => x.slice(0, 2)));
+  if (!Object.keys(series).length) throw new Error(res.map((x) => `${x[0]}: ${x[2]}`).join('; '));
   const h = new Map();
   for (const [name, m] of Object.entries(series)) {
     for (const [t, v] of m) {
@@ -218,14 +256,14 @@ async function entsoeUlekanded(env, { start, end }) {
   const rows = [...h.keys()].sort().map((k) => {
     const o = h.get(k);
     const avg = (n) => (o[n] ? Math.round(o[n].reduce((x, y) => x + y, 0) / o[n].length) : null);
-    return [k, avg('fi_ee'), o.fi_ee ? Math.round(Math.max(...o.fi_ee)) : null, avg('lv_ee'), avg('se4_lt')];
+    return [k, avg('fi_ee'), o.fi_ee ? Math.round(Math.max(...o.fi_ee)) : null, avg('lv_ee'), avg('se4_lt'), avg('lv_lt')];
   });
   if (!rows.length) throw new Error('ENTSO-E ei andnud ülekandeid');
-  return toCsv(['aeg', 'fi_ee', 'fi_ee_max', 'lv_ee', 'se4_lt'], rows);
+  return toCsv(['aeg', 'fi_ee', 'fi_ee_max', 'lv_ee', 'se4_lt', 'lv_lt'], rows);
 }
 
 const JOBS = {
-  hind: (env, w) => eleringHind(w),
+  hind: (env, w) => eleringHind(env, w),
   susteem: (env, w) => eleringSusteem(w),
   tootmisliigid: (env, w) => entsoeTootmine(env, w),
   ulekanded: (env, w) => entsoeUlekanded(env, w),
