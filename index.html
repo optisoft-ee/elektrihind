@@ -320,13 +320,13 @@ footer ul{margin:8px 0 0;padding-left:1.2em}
     <div class="head">
       <div>
         <h2>Kust elekter tuleb</h2>
-        <p class="small muted">Eesti elektrijaamade tootmine liikide kaupa ja tarbimine, MW.</p>
+        <p class="small muted">Eesti elektrijaamade tootmine liikide kaupa ja tarbimine, MW. Praegune tund on keskel: vasakul viimased, paremal järgmised 24 tundi.</p>
       </div>
     </div>
     <p class="facts" data-draw="t-fakt"></p>
     <div class="legend" style="margin-top:12px"><span><i style="background:var(--s-tuul)"></i>Tuul</span><span><i style="background:var(--s-paike)"></i>Päike</span><span><i style="background:var(--s-bio)"></i>Bio ja hüdro</span><span><i style="background:var(--s-polev)"></i>Põlevkivi</span><span><i style="background:var(--s-muu)"></i>Muu</span><span><i class="ln" style="border-color:var(--fg)"></i>Tarbimine</span><span><i class="ln d" style="border-color:var(--s-tuul)"></i>Tuule ja päikese prognoos</span></div>
     <div class="fig" data-draw="tootmine" style="min-height:300px"></div>
-    <p class="note xs" style="margin:8px 0 0">Tootmine: ENTSO-E (mõõdetud). Tarbimine: Elering. Tarbimise ja tootmise vahe tuleb naabritelt.</p>
+    <p class="note xs" style="margin:8px 0 0">Tootmine: ENTSO-E (mõõdetud). Tarbimine: Elering. Tarbimise ja tootmise vahe on netoimport (või ülejäägi korral netoeksport). Mõõdetud tootmine jõuab ENTSO-E-sse 1–3-tunnise viivitusega.</p>
     <details class="more">
       <summary>Taastuvenergia kuude kaupa</summary>
       <p class="note" data-draw="a-fakt"></p>
@@ -954,19 +954,33 @@ dash.draw('t-fakt', el => {
 });
 dash.draw('tootmine', el => {
   if (!algus(el, 'liigid_tund')) return;
-  const all = dash.data('liigid_tund').data, n = tallinn().slice(0, 10);
-  const rows = all.filter(r => r.kuupaev >= (all.some(r => r.kuupaev === n) ? n : (all[all.length - 1] || {}).kuupaev));
-  if (!rows.length) return teade(el, 'Andmeid veel ei ole.');
-  const W = el.clientWidth, H = W < 520 ? 260 : 320, m = {t: 12, r: 8, b: 28, l: 48};
+  const all = dash.data('liigid_tund').data;
+  // Libisev aken: praegune tund on alati keskel (±24 h, kitsal ekraanil ±12 h).
+  const W = el.clientWidth, kitsas = W < 520, AK = kitsas ? 12 : 24;
   const tt = r => new Date(r.aeg + ':00Z');
-  const x = d3.scaleUtc([tt(rows[0]), new Date(tt(rows[rows.length - 1]).getTime() + 3600e3)], [m.l, W - m.r]);
+  const nowT = new Date(tallinn() + ':00Z'), nowMid = new Date(nowT.getTime() + 1800e3);
+  const x0 = new Date(nowMid.getTime() - AK * 3600e3), x1 = new Date(nowMid.getTime() + AK * 3600e3);
+  const rows = all.filter(r => { const t = tt(r).getTime(); return t + 3600e3 > x0.getTime() && t < x1.getTime(); });
+  if (!rows.length) return teade(el, 'Andmeid veel ei ole.');
+  const H = kitsas ? 260 : 320, m = {t: 26, r: 8, b: 28, l: 48};
+  const x = d3.scaleUtc([x0, x1], [m.l, W - m.r]);
   const teg = rows.filter(r => r.mootmine), viimane = teg.length ? teg[teg.length - 1].aeg : null;
   const tp = r => r.tuul_p == null && r.paike_p == null ? null : (r.tuul_p ?? 0) + (r.paike_p ?? 0);
+  const progRead = rows.filter(r => tp(r) != null || r.tarb_prog != null), progLopp = progRead.length ? new Date(tt(progRead[progRead.length - 1]).getTime() + 3600e3) : nowT;
   const y = d3.scaleLinear([0, d3.max(rows, r => Math.max(r.kokku ?? 0, r.tarb_teg ?? 0, r.tarb_prog ?? 0, tp(r) ?? 0))], [H - m.b, m.t]).nice();
   el.replaceChildren();
-  const svg = d3.select(el).append('svg').attr('height', H).attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', 'Eesti elektritootmine liikide kaupa ja tarbimine tundide kaupa, MW');
+  const svg = d3.select(el).append('svg').attr('height', H).attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img')
+    .attr('aria-label', `Eesti elektritootmine liikide kaupa ja tarbimine, viimased ja järgmised ${AK} tundi, MW. Praegune tund on keskel.`);
+  const ala = (a, b, silt) => {
+    const xa = Math.max(m.l, x(a)), xb = Math.min(W - m.r, x(b)); if (xb - xa < 2) return;
+    svg.append('rect').attr('x', xa).attr('width', xb - xa).attr('y', m.t).attr('height', H - m.b - m.t).style('fill', css('panel-2'));
+    if (silt && xb - xa > 90) svg.append('text').attr('x', (xa + xb) / 2).attr('y', (m.t + H - m.b) / 2).attr('text-anchor', 'middle').style('fill', css('fg-3')).text(silt);
+  };
+  // mõõtmata vahe (ENTSO-E jõuab 1–3 h viivitusega) ja veel avaldamata prognoos
+  if (viimane) ala(new Date(tt({aeg: viimane}).getTime() + 3600e3), nowT, kitsas ? '' : 'mõõtmine tulemas');
+  if (progLopp < x1) ala(progLopp, x1, 'homne prognoos avaldatakse pärastlõunal');
   yTelg(svg, y, m, W, 0);
-  svg.append('g').attr('transform', `translate(0,${H - m.b + 6})`).call(d3.axisBottom(x).ticks(d3.utcHour.every(W < 520 ? 12 : 6)).tickFormat(d => { const h = d.getUTCHours(); return h === 0 ? `${d.getUTCDate()}.${d.getUTCMonth() + 1}` : h2(h); }).tickSize(0)).call(g => g.select('.domain').remove());
+  svg.append('g').attr('transform', `translate(0,${H - m.b + 6})`).call(d3.axisBottom(x).ticks(d3.utcHour.every(kitsas ? 6 : 6)).tickFormat(d => { const h = d.getUTCHours(); return h === 0 ? `${d.getUTCDate()}.${d.getUTCMonth() + 1}` : h2(h); }).tickSize(0)).call(g => g.select('.domain').remove());
   const mid = h => new Date(h.getTime() + 1800e3);
   if (teg.length) {
     const st = d3.stack().keys(GRUPID.map(g => g[0])).value((d, k) => d[k] ?? 0)(teg);
@@ -977,17 +991,21 @@ dash.draw('tootmine', el => {
   const prog = rows.filter(r => !viimane || r.aeg >= viimane);
   svg.append('path').datum(prog).attr('d', ln(r => r.tarb_teg ?? r.tarb_prog, r => (r.tarb_teg ?? r.tarb_prog) != null)).style('fill', 'none').style('stroke', css('fg')).style('stroke-width', 1.5).style('stroke-dasharray', '5 4').style('opacity', 0.7);
   svg.append('path').datum(prog).attr('d', ln(tp, r => tp(r) != null)).style('fill', 'none').style('stroke', css('s-tuul')).style('stroke-width', 2).style('stroke-dasharray', '5 4');
-  const nowT = new Date(tallinn() + ':00Z');
-  if (nowT >= x.domain()[0] && nowT <= x.domain()[1]) { const nx = x(new Date(nowT.getTime() + 1800e3)); svg.append('line').attr('x1', nx).attr('x2', nx).attr('y1', m.t).attr('y2', H - m.b).style('stroke', css('fg-3')).style('stroke-dasharray', '3 3'); svg.append('text').attr('x', nx + 4).attr('y', m.t + 10).text('praegu'); }
+  // praegu: alati keskel
+  const nx = x(nowMid);
+  svg.append('line').attr('x1', nx).attr('x2', nx).attr('y1', m.t - 4).attr('y2', H - m.b).style('stroke', css('fg')).style('stroke-width', 1.5);
+  svg.append('text').attr('x', nx).attr('y', m.t - 10).attr('text-anchor', 'middle').attr('class', 'lbl-strong').text('praegu');
+  for (const [dx, anc, t] of [[-8, 'end', '← mõõdetud'], [8, 'start', 'prognoos →']]) svg.append('text').attr('x', nx + dx).attr('y', m.t + 12).attr('text-anchor', anc).style('paint-order', 'stroke').style('stroke', css('panel')).style('stroke-width', 3).text(t);
   const cross = svg.append('line').attr('y1', m.t).attr('y2', H - m.b).style('stroke', css('fg-3')).style('display', 'none');
-  const tip = tipp(el);
+  const tip = tipp(el), bis = d3.bisector(r => mid(tt(r))).center;
   katteala(svg, m, W, H, px => {
-    const d = x.invert(px), r = rows[Math.max(0, Math.min(rows.length - 1, Math.floor((d - tt(rows[0])) / 3600e3)))];
+    const r = rows[Math.max(0, Math.min(rows.length - 1, bis(rows, x.invert(px))))];
     cross.attr('x1', x(mid(tt(r)))).attr('x2', x(mid(tt(r)))).style('display', null);
     const R = [];
     if (r.mootmine) { for (const g of [...GRUPID].reverse()) R.push([g[3], nr(r[g[0]], 0) + ' MW', g[2]]); R.push(['Tootmine kokku', nr(r.kokku, 0) + ' MW', null, 'tot']); }
     const tb = r.tarb_teg ?? r.tarb_prog; if (tb != null) R.push([r.tarb_teg != null ? 'Tarbimine' : 'Tarbimine (prognoos)', nr(tb, 0) + ' MW']);
     if (tp(r) != null) R.push(['Tuul + päike (prognoos)', nr(tp(r), 0) + ' MW']);
+    if (!R.length) R.push(['Andmed', 'puuduvad']);
     tip.show(x(mid(tt(r))), `${+r.aeg.slice(8, 10)}.${+r.aeg.slice(5, 7)} kell ${vahemik(r.aeg)}`, R);
   }, () => { tip.hide(); cross.style('display', 'none'); });
 });
