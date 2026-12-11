@@ -1,8 +1,11 @@
-voti,nimetus,s_kwh
-vork_paev,"Võrgutasu, päev (Võrk 2)",6.07
-vork_oo,"Võrgutasu, öö (Võrk 2)",3.51
-tasakaal,Tasakaalustamisvõimsuse kulu,0.373
-taastuv,Taastuvenergia tasu,0.84
-varustus,Varustuskindluse tasu,0.758
-aktsiis,Elektriaktsiis,0.21
-km,Käibemaks (%),24
+voti,nimetus,s_kwh,kehtib_alates,allikas
+vork_paev,"Võrgutasu, päev (Võrk 2)",6.07,2026-01-01,Elektrilevi hinnakiri
+vork_oo,"Võrgutasu, öö (Võrk 2)",3.51,2026-01-01,Elektrilevi hinnakiri
+tasakaal,Tasakaalustamisvõimsuse kulu,0.373,2026-01-01,Elering
+tasakaal,Tasakaalustamisvõimsuse kulu,0.297,2027-01-01,"Elering, ERR 2026"
+taastuv,Taastuvenergia tasu,0.84,2026-01-01,Elering
+taastuv,Taastuvenergia tasu,0.82,2027-01-01,"Elering, ERR 1.12.2026"
+varustus,Varustuskindluse tasu,0.758,2026-01-01,Elering
+varustus,Varustuskindluse tasu,0.439,2027-01-01,"Elering, ERR 1.12.2026"
+aktsiis,Elektriaktsiis,0.21,2025-05-01,Elektriaktsiisi seadus
+km,Käibemaks (%),24,2025-07-01,Käibemaksuseadus

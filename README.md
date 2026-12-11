@@ -13,6 +13,6 @@ Näitab Eesti elektri tunnihinda koos Elektrilevi Võrk 2 võrgutasu ja riiklike
 ## Seadistus
 
 - Repo **Settings → Secrets and variables → Actions** all peab olema secret `ENTSOE_TOKEN` (ENTSO-E Transparency Platformi API token).
-- Tasud on failis `data/tasud.csv` (s/kWh ilma käibemaksuta). Kui Elektrilevi või riiklikud tasud muutuvad, muuda seda faili.
+- Tasud on failis `data/tasud.csv` (s/kWh ilma käibemaksuta). Igal real on `kehtib_alates`: kui tasu muutub, lisa uus rida uue kuupäevaga, vana rida jäta alles. Iga tunni hind arvutatakse selle päeva kehtivate tasudega.
 - Riigipühad (Võrk 2 öötariif terve päeva) on failis `data/puhad.csv`.
 - Uuenduse saab käsitsi käivitada: **Actions → Andmete uuendus → Run workflow**.
