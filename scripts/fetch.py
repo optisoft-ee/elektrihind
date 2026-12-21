@@ -109,6 +109,28 @@ def elering_hind(start, end):
     return rows
 
 
+def elering_kesk30(local_midnight):
+    """Eesti börsihinna keskmine ja tunnihindade mediaan viimase 30 täispäeva kohta (kuni eilseni), €/MWh."""
+    algus = local_midnight - timedelta(days=30)
+    hinnad, tunnid = [], defaultdict(list)
+    for i in range(0, 30, 10):  # 10 päeva kaupa, et päring ei läheks liiga suureks
+        a, b = algus + timedelta(days=i), algus + timedelta(days=i + 10)
+        d = json.loads(get(f"{ELERING}/nps/price?start={iso(a)}&end={iso(b)}"))["data"]
+        for p in d.get("ee", []):
+            t = datetime.fromtimestamp(p["timestamp"], timezone.utc)
+            if a <= t < b:
+                hinnad.append(p["price"])
+                tunnid[hour_key(t)].append(p["price"])
+    if len(tunnid) < 24 * 25:
+        raise RuntimeError(f"30 päeva hindu liiga vähe ({len(tunnid)} tundi)")
+    tk = sorted(sum(v) / len(v) for v in tunnid.values())
+    n = len(tk)
+    med = tk[n // 2] if n % 2 else (tk[n // 2 - 1] + tk[n // 2]) / 2
+    kuni = (local_midnight - timedelta(days=1)).strftime("%Y-%m-%d")
+    write_csv("kesk30.csv", ["alates", "kuni", "tunde", "keskmine_eur_mwh", "mediaan_eur_mwh"],
+              [[algus.strftime("%Y-%m-%d"), kuni, n, r2(sum(hinnad) / len(hinnad)), r2(med)]])
+
+
 def elering_susteem(start, end):
     d = json.loads(get(f"{ELERING}/system/with-plan?start={iso(start)}&end={iso(end)}"))["data"]
 
@@ -266,6 +288,7 @@ def main():
         "hind": lambda: elering_hind(start, end),
         "susteem": lambda: elering_susteem(start, end),
         "allikad": lambda: elering_allikad(now.astimezone(TZ)),
+        "kesk30": lambda: elering_kesk30(local_midnight),
         "tootmisliigid": lambda: entsoe_tootmine(start, now, end),
         "ulekanded": lambda: entsoe_ulekanded(start, end),
     }
