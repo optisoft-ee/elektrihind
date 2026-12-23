@@ -235,7 +235,7 @@ footer ul{margin:8px 0 0;padding-left:1.2em}
     <div class="head">
       <div>
         <h2>Hind tundide kaupa</h2>
-        <p class="small muted">Sinine osa on börsihind, hall osa tasud. Sinine joon on viimase 30 päeva keskmine börsihind: kui sinine osa ulatub sellest kõrgemale, on börsihind tavapärasest kallim. Homsed hinnad ilmuvad tänaste kõrvale umbes kell 14.</p>
+        <p class="small muted">Sinine osa on börsihind, hall osa tasud; käibemaksu lüliti kehtib mõlemale ja joonele. Sinine joon on viimase 30 päeva keskmine börsihind: kui sinine osa ulatub sellest kõrgemale, on börsihind tavapärasest kallim. Homsed hinnad ilmuvad tänaste kõrvale umbes kell 14.</p>
       </div>
       <div class="seg" role="group" aria-label="Päev">
         <button type="button" class="js-paev" data-paev="0" aria-pressed="true">Täna</button>
@@ -668,14 +668,17 @@ dash.draw('tase-legend', el => { el.replaceChildren(); for (const t of TASEMED) 
 // Tulba osad alt üles: börs, võrgutasu, riiklikud tasud ükshaaval, tasakaalustamine, käibemaks.
 // Tulp kolmest osast: börsihind (muutub tunniti), tasud ühe plokina (võrgutasu ja riiklikud tasud), käibemaks.
 // Iga tasu eraldi on näha tulba kohale liikudes avanevas lahtris.
+// Tulp kahest osast: börsihind (muutub tunniti) ja tasud ühe plokina (võrgutasu ja riiklikud tasud).
+// Käibemaksu lülitiga on mõlemad osad ja 30 päeva joon käibemaksuga, et võrrelda saaks võrreldavat.
 const OSAD = [
   {k: 'bors', nimi: 'Börsihind', c: 's-bors'},
-  {k: 'tasud', nimi: 'Tasud (Võrk 2 ja riiklikud tasud)', c: 's-tasud'},
-  {k: 'km', nimi: 'Käibemaks 24 %', c: 's-km', km: true}
+  {k: 'tasud', nimi: 'Tasud (Võrk 2 ja riiklikud tasud)', c: 's-tasud'}
 ];
 const DETAIL = [['bors', 'Börsihind', 's-bors'], ['vork', 'Võrk 2', 's-tasud'], ['taastuv', 'Taastuvenergia tasu', 's-tasud'], ['varustus', 'Varustuskindluse tasu', 's-tasud'], ['aktsiis', 'Elektriaktsiis', 's-tasud'], ['tasakaal', 'Tasakaalustamine', 's-tasud'], ['km', 'Käibemaks 24 %', 's-km']];
-const osad = () => OSAD.filter(o => !o.km || S.km);
-const osaV = (r, k) => k === 'tasud' ? r.vork + r.muud : r[k];
+const osad = () => OSAD;
+// Käibemaksu kordaja antud päeval (1, kui lüliti on väljas).
+const kmF = d => S.km ? 1 + pick(dash.data('tasud').data || [], 'km', d) / 100 : 1;
+const osaV = (r, k) => (k === 'tasud' ? r.vork + r.muud : r[k]) * kmF(r.kuupaev);
 // 30 päeva keskmine börsihind (€/MWh, km-ta) failist kesk30.csv; puudumisel null.
 const kesk30 = () => { const k = dash.data('kesk30'); return k.status === 'ok' && k.data.length ? k.data[0] : null; };
 // Graafikus on täna ja (kui on avaldatud) homne.
@@ -684,6 +687,7 @@ dash.draw('hinnad-legend', el => {
   el.replaceChildren();
   for (const o of osad()) { const s = document.createElement('span'), i = document.createElement('i'); i.style.background = css(o.c); s.append(i, o.nimi); el.append(s); }
   if (kesk30()) { const s = document.createElement('span'), i = document.createElement('i'); i.className = 'ln'; i.style.borderColor = css('s-bors'); s.append(i, '30 päeva keskmine börsihind'); el.append(s); }
+  const n = document.createElement('span'); n.textContent = S.km ? '· kõik käibemaksuga' : '· kõik käibemaksuta'; el.append(n);
 });
 dash.draw('hinnad', el => {
   if (!algus(el, 'tunnid')) return;
@@ -692,8 +696,8 @@ dash.draw('hinnad', el => {
   const O = osad(), kaks = p.length > 1;
   const W = el.clientWidth, kitsas = W < 520, H = kitsas ? 300 : 360, m = {t: kaks ? 44 : 26, r: 4, b: 34, l: 40};
   const x = d3.scaleBand(rows.map(r => r.aeg), [m.l, W - m.r]).paddingInner(rows.length > 30 ? (kitsas ? 0.08 : 0.15) : (kitsas ? 0.12 : 0.2)).paddingOuter(0.05);
-  const k30 = kesk30(), k30v = k30 ? +k30.keskmine_eur_mwh / 10 : null;
-  const lo = Math.min(0, d3.min(rows, r => r.bors)), hi = Math.max(k30v ?? 0, d3.max(rows, r => d3.sum(O, o => Math.max(0, osaV(r, o.k)))));
+  const k30 = kesk30(), k30v = k30 ? +k30.keskmine_eur_mwh / 10 * kmF(tana()) : null;
+  const lo = Math.min(0, d3.min(rows, r => osaV(r, 'bors'))), hi = Math.max(k30v ?? 0, d3.max(rows, r => d3.sum(O, o => Math.max(0, osaV(r, o.k)))));
   const y = d3.scaleLinear([lo, hi * 1.06], [H - m.b, m.t]).nice();
   el.replaceChildren();
   const svg = d3.select(el).append('svg').attr('height', H).attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img')
@@ -722,7 +726,7 @@ dash.draw('hinnad', el => {
   for (const r of rows) {
     const g = svg.append('g'), bx = x(r.aeg), bw = x.bandwidth();
     let acc = 0;
-    if (r.bors < 0) g.append('rect').attr('x', bx).attr('width', bw).attr('y', y(0)).attr('height', y(r.bors) - y(0)).style('fill', css('s-bors'));
+    if (r.bors < 0) g.append('rect').attr('x', bx).attr('width', bw).attr('y', y(0)).attr('height', y(osaV(r, 'bors')) - y(0)).style('fill', css('s-bors'));
     for (const o of O) {
       const v = Math.max(0, osaV(r, o.k));
       if (v <= 0) continue;
@@ -747,12 +751,12 @@ dash.draw('hinnad', el => {
     svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', yy).attr('y2', yy).style('stroke', css('panel')).style('stroke-width', 5);
     svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', yy).attr('y2', yy).style('stroke', css('s-bors')).style('stroke-width', 2);
     svg.append('text').attr('x', W - m.r - 4).attr('y', yy - 6).attr('text-anchor', 'end').attr('class', 'lbl-strong').style('fill', css('s-bors')).style('paint-order', 'stroke').style('stroke', css('panel')).style('stroke-width', 3)
-      .text(kitsas ? `30 p: ${nr(k30v, 1)}` : `30 p keskmine börs ${nr(k30v, 1)}${S.km ? ' (km-ta)' : ''}`);
+      .text(kitsas ? `30 p: ${nr(k30v, 1)}` : `30 p keskmine börs ${nr(k30v, 1)}${S.km ? ' (km-ga)' : ''}`);
   }
   // praeguse tunni märk kõige peal, et naabertulbad seda ei kataks
   if (nowTop != null) {
     const bx = x(now.aeg), bw = x.bandwidth(), lt = d3.min(rows.filter(r => Math.abs(x(r.aeg) - bx) <= x.step() * 1.5), r => y(d3.sum(O, o => Math.max(0, osaV(r, o.k))))) - 8;
-    svg.append('rect').attr('x', bx - 2).attr('width', bw + 4).attr('y', nowTop - 2).attr('height', y(Math.min(0, now.bors)) - nowTop + 2).attr('rx', 3).style('fill', 'none').style('stroke', css('fg')).style('stroke-width', 2);
+    svg.append('rect').attr('x', bx - 2).attr('width', bw + 4).attr('y', nowTop - 2).attr('height', y(Math.min(0, osaV(now, 'bors'))) - nowTop + 2).attr('rx', 3).style('fill', 'none').style('stroke', css('fg')).style('stroke-width', 2);
     svg.append('text').attr('x', bx + bw / 2).attr('y', Math.min(nowTop - 8, lt)).attr('text-anchor', 'middle').attr('class', 'lbl-strong').style('paint-order', 'stroke').style('stroke', css('panel')).style('stroke-width', 3).text('praegu');
   }
   const step = kitsas ? 6 : 3;
@@ -761,9 +765,12 @@ dash.draw('hinnad', el => {
   const tip = tipp(el);
   katteala(svg, m, W, H, px => {
     const i = Math.max(0, Math.min(rows.length - 1, Math.floor((px - m.l) / x.step()))), r = rows[i], t = tase(r.bors_km);
-    const R = DETAIL.filter(([k]) => k !== 'km' || S.km).map(([k, nimi, c]) => [k === 'vork' ? `Võrk 2 (${r.tariif}atariif)` : nimi, nr(r[k]), c]);
+    const f = kmF(r.kuupaev);
+    const R = DETAIL.filter(([k]) => k !== 'km').map(([k, nimi, c]) => [k === 'vork' ? `Võrk 2 (${r.tariif}atariif)` : nimi, nr(r[k] * f), c]);
+    if (S.km) R.push(['sh käibemaks', nr(r.km), 's-km']);
     R.push(['Kokku', nr(hk(r)) + ' s/kWh', null, 'tot'], ['Börsihinna tase', t.nimi, t.c]);
-    if (k30v != null) R.push([`Börs vs 30 p keskmine (${nr(k30v, 1)})`, `${r.bors >= k30v ? '+' : '−'}${nr(Math.abs(r.bors - k30v), 1)}`]);
+    const bk = osaV(r, 'bors');
+    if (k30v != null) R.push([`Börs${S.km ? ' km-ga' : ''} vs 30 p keskmine (${nr(k30v, 1)})`, `${bk >= k30v ? '+' : '−'}${nr(Math.abs(bk - k30v), 1)}`]);
     tip.show(x(r.aeg) + x.bandwidth() / 2, `${kaks ? (r.kuupaev === p[0] ? 'Täna' : 'Homme') + ', ' : ''}kell ${vahemik(r.aeg)}`, R);
   }, () => tip.hide());
 });
